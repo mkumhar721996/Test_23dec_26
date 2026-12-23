@@ -5,18 +5,18 @@ import type { Clock } from './clock';
 import { normalizeEmail } from './credentials';
 
 export interface RateLimitOptions {
-  perIp: number;
   perEmail: number;
   windowMs: number;
 }
 
 export const RATE_LIMIT_OPTIONS = Symbol('RATE_LIMIT_OPTIONS');
-const DEFAULTS: RateLimitOptions = { perIp: 20, perEmail: 5, windowMs: 15 * 60_000 };
+const DEFAULTS: RateLimitOptions = { perEmail: 5, windowMs: 15 * 60_000 };
 
 /**
  * Fixed-window throttle for the public routes that send email, create accounts or check passwords.
- * Counts per client address and per email in the body, per route. In-memory: each API instance
- * limits on its own.
+ * Counts per email in the body, per route. There is deliberately no per-address counter: the only
+ * caller is the Web App server, which forwards no client address, so `req.ip` would be the same
+ * for every visitor. In-memory: each API instance limits on its own.
  */
 @Injectable()
 export class RateLimitGuard implements CanActivate {
@@ -36,13 +36,10 @@ export class RateLimitGuard implements CanActivate {
     const now = this.clock.now();
     this.sweep(now);
     const email = req.body?.email;
-    const ok = [
-      this.hit(`ip:${route}:${req.ip}`, this.options.perIp, now),
-      typeof email === 'string' && email
-        ? this.hit(`email:${route}:${normalizeEmail(email)}`, this.options.perEmail, now)
-        : true,
-    ];
-    if (ok.includes(false)) throw authError(429, 'RATE_LIMITED', 'Too many requests. Try again later.');
+    if (typeof email === 'string' && email) {
+      const allowed = this.hit(`${route}:${normalizeEmail(email)}`, this.options.perEmail, now);
+      if (!allowed) throw authError(429, 'RATE_LIMITED', 'Too many requests. Try again later.');
+    }
     return true;
   }
 
