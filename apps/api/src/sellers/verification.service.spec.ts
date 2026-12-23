@@ -78,6 +78,31 @@ describe('VerificationService', () => {
     });
   });
 
+  it('rejects an upload that is not a PDF, JPEG or PNG, whatever type it declares', async () => {
+    const fresh = new VerificationService(new InMemorySellerRepository(), store);
+    const html = Buffer.from('<script>alert(1)</script>');
+    const call = fresh.submit(newOwner, input, {
+      ...files,
+      governmentId: { originalname: 'id.pdf', buffer: html, mimetype: 'application/pdf' },
+    });
+    await expect(call).rejects.toBeInstanceOf(UnprocessableEntityException);
+    await expect(call).rejects.toMatchObject({
+      response: { errors: { governmentId: expect.any(String) } },
+    });
+  });
+
+  it('stores a server-chosen content type from the file bytes, not the declared one', async () => {
+    const fresh = new VerificationService(new InMemorySellerRepository(), store);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
+    const status = await fresh.submit(newOwner, input, {
+      ...files,
+      governmentId: { originalname: 'id.png', buffer: png, mimetype: 'text/html' },
+    });
+    const repoDocs = (fresh as unknown as { repo: InMemorySellerRepository }).repo;
+    const docs = await repoDocs.listDocuments(status.sellerId as string);
+    expect(docs.find((d) => d.kind === 'government_id')?.contentType).toBe('image/png');
+  });
+
   it('accepts a taxed region with a tax ID (AC9)', async () => {
     const fresh = new VerificationService(new InMemorySellerRepository(), store);
     const status = await fresh.submit(

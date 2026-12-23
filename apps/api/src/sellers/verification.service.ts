@@ -11,6 +11,7 @@ import type { Actor } from '../auth/actor';
 import { validateBusinessDetails, type BusinessDetailsInput } from './business-details';
 import { DOCUMENT_STORE, type DocumentStore } from './document-store';
 import type { CheckResult } from './document-checker';
+import { sniffContentType } from './document-type';
 import {
   SELLER_REPOSITORY,
   type DocumentKind,
@@ -88,7 +89,14 @@ export class VerificationService {
       governmentId: files.governmentId?.originalname ?? (stored.government_id ? 'stored' : ''),
       bankStatement: files.bankStatement?.originalname ?? (stored.bank_statement ? 'stored' : ''),
     });
-    if (!validation.ok) throw new UnprocessableEntityException({ errors: validation.errors });
+    const errors: Record<string, string> = validation.ok ? {} : { ...validation.errors };
+    for (const field of ['governmentId', 'bankStatement'] as const) {
+      const file = files[field];
+      if (file && !sniffContentType(file.buffer)) {
+        errors[field] = 'Upload a PDF, JPG or PNG file.';
+      }
+    }
+    if (Object.keys(errors).length > 0) throw new UnprocessableEntityException({ errors });
 
     const now = this.options.now();
     const sellerId = existing?.id ?? randomUUID();
@@ -194,7 +202,8 @@ export class VerificationService {
       kind,
       storageKey: key,
       storedAt,
-      contentType: file.mimetype,
+      contentType:
+        kind === 'bank_account' ? 'text/plain' : (sniffContentType(file.buffer) ?? 'application/octet-stream'),
     });
   }
 

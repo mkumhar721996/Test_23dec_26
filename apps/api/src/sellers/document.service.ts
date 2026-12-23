@@ -47,6 +47,9 @@ export class DocumentService {
     if (!actor.platformStaff && actor.sellerId !== doc.sellerId) {
       throw new ForbiddenException('You do not have access to this document.');
     }
+    if (doc.kind === 'bank_account' && !actor.platformStaff && actor.role !== 'owner') {
+      throw new ForbiddenException('Only the account owner can view bank details.');
+    }
     if (!isViewable(doc.storedAt, now)) {
       throw new GoneException(
         'This document is no longer available to view. Documents are kept for 10 years, 10 months and 1 day under the platform data retention policy.',

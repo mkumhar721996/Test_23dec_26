@@ -62,6 +62,22 @@ describe('DocumentService', () => {
     expect(store.get).not.toHaveBeenCalled();
   });
 
+  it('releases the bank account document only to the seller owner and platform staff', async () => {
+    await repo.addDocument({
+      id: 'bank',
+      sellerId: 's1',
+      kind: 'bank_account',
+      storageKey: 'k3',
+      storedAt: new Date('2026-12-01T00:00:00Z'),
+      contentType: 'text/plain',
+    });
+    const manager: Actor = { userId: 'u3', sellerId: 's1', role: 'manager', platformStaff: false };
+    await expect(svc.view(manager, 'bank', now)).rejects.toBeInstanceOf(ForbiddenException);
+    expect(store.get).not.toHaveBeenCalled();
+    expect((await svc.view(owner, 'bank', now)).bytes.toString()).toBe('plain');
+    expect((await svc.view(platform, 'bank', now)).bytes.toString()).toBe('plain');
+  });
+
   it('answers 404 for an unknown document', async () => {
     await expect(svc.view(owner, 'nope', now)).rejects.toBeInstanceOf(NotFoundException);
   });

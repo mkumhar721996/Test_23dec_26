@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Inject,
   Param,
   Post,
@@ -77,8 +78,9 @@ export class SellersController {
   }
 
   @Get('documents/:id/content')
+  @Header('X-Content-Type-Options', 'nosniff')
   async content(@CurrentActor() actor: Actor, @Param('id') id: string) {
     const { bytes, contentType } = await this.documents_.view(actor, id, new Date());
-    return new StreamableFile(bytes, { type: contentType });
+    return new StreamableFile(bytes, { type: contentType, disposition: 'attachment' });
   }
 }

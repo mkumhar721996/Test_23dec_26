@@ -25,7 +25,11 @@ export default function DocumentsPage() {
   async function view(id: string) {
     setViewError(undefined);
     try {
-      const url = URL.createObjectURL(await sellersApi.documentBlob(id));
+      const blob = await sellersApi.documentBlob(id);
+      if (!["application/pdf", "image/jpeg", "image/png"].includes(blob.type)) {
+        throw new Error("This document type cannot be opened in the browser.");
+      }
+      const url = URL.createObjectURL(blob);
       window.open(url, "_blank", "noopener");
     } catch (error) {
       setViewError(error instanceof Error ? error.message : "The document did not open. Try again.");
