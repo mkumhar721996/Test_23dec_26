@@ -1,0 +1,134 @@
+version: 2
+components:
+  comp_web_app:
+    name: Web App
+    repo_ref: conn-github-f852b7da17054177bdcebe7df7ea8843
+    kind: web_ui
+    directory: apps/web
+    integrations:
+    - to: comp_commerce_api
+      interaction: sync
+      via: http
+      status: planned
+      evidence: Storefront calls the API
+      label: HTTPS/JSON
+    - to: comp_identity_provider
+      interaction: sync
+      via: http
+      auth:
+        scheme: oidc
+        idp: comp_identity_provider
+      status: planned
+      evidence: Managed identity provider
+      label: OIDC
+    rule: The Web App reaches backend data only through the Commerce API.
+    adr: ADR-0001
+    stack:
+      choices:
+        styling: Tailwind CSS
+        language: TypeScript
+        framework: Next.js
+        package_manager: pnpm
+        testing_tool_e2e: Playwright
+        testing_tool_unit: Vitest
+  comp_commerce_api:
+    name: Commerce API
+    repo_ref: conn-github-f852b7da17054177bdcebe7df7ea8843
+    kind: api_service
+    directory: apps/api
+    integrations:
+    - to: comp_relational_database
+      interaction: sync
+      via: postgresql
+      status: planned
+      evidence: API owns persistence
+      label: SQL
+    - to: comp_payment_provider
+      interaction: sync
+      via: http
+      auth:
+        scheme: api_key
+        credential_ref: env:PAYMENT_API_KEY
+      status: planned
+      evidence: Stripe
+      label: HTTPS/JSON
+    - to: comp_identity_provider
+      interaction: sync
+      via: http
+      auth:
+        scheme: jwt
+        idp: comp_identity_provider
+      status: planned
+      evidence: Managed identity provider
+      label: JWT validation
+    rule: All business rules and database writes for orders and catalogue go through
+      the Commerce API.
+    adr: ADR-0002
+    stack:
+      choices:
+        language: TypeScript
+        framework: NestJS
+        package_manager: pnpm
+        testing_tool_unit: Vitest
+  comp_background_worker:
+    name: Background Worker
+    repo_ref: conn-github-f852b7da17054177bdcebe7df7ea8843
+    kind: worker
+    directory: apps/worker
+    integrations:
+    - to: comp_relational_database
+      interaction: shared-storage
+      via: postgresql
+      status: planned
+      evidence: Worker reads and updates job state
+      label: SQL
+    rule: Long-running or deferred work runs in the Background Worker, never in an
+      API request.
+    adr: ADR-0003
+    stack:
+      choices:
+        language: TypeScript
+        package_manager: pnpm
+        testing_tool_unit: Vitest
+  comp_relational_database:
+    name: Relational Database
+    repo_ref: conn-github-f852b7da17054177bdcebe7df7ea8843
+    kind: infrastructure
+    rule: Order and customer data is stored in PostgreSQL with transactional guarantees.
+    adr: ADR-0004
+    stack:
+      choices:
+        managed_service: PostgreSQL
+  comp_payment_provider:
+    name: Payment Provider
+    repo_ref: conn-github-f852b7da17054177bdcebe7df7ea8843
+    kind: managed_service
+    layer: external
+    rule: Card data is handled only by the payment provider; the project never stores
+      card numbers.
+    adr: ADR-0005
+    stack:
+      choices:
+        managed_service: Stripe
+  comp_identity_provider:
+    name: Identity Provider
+    repo_ref: conn-github-f852b7da17054177bdcebe7df7ea8843
+    kind: managed_service
+    identity:
+      provider: auth0
+      hosting: managed
+      protocols:
+      - oidc
+      - oauth2
+      - jwt
+      flows:
+      - authorization_code_pkce
+      token: jwt
+      user_store: provider
+    layer: external
+    rule: Customer sign-in is delegated to the managed identity provider; the API
+      accepts only tokens it issued.
+    adr: ADR-0006
+    stack:
+      choices:
+        managed_service: Auth0
