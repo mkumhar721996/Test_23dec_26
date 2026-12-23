@@ -31,7 +31,10 @@ export function createOutboxJob(deps: { store: OutboxStore; mailer: Mailer; webB
             await deps.mailer.send({ to: row.toEmail, ...message });
             outcomes.push({ id: row.id, sent: true });
           } catch (e) {
-            console.error(`[mail] row ${row.id} failed: ${(e as Error).message}`);
+            const level = row.attempts >= 5 ? 'warn' : 'error';
+            console[level](
+              JSON.stringify({ event: 'mail_send_failed', rowId: row.id, template: row.template, attempts: row.attempts + 1, reason: (e as Error).message }),
+            );
             outcomes.push({ id: row.id, sent: false });
           }
         }

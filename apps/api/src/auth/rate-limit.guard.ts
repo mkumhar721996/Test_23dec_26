@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Inject, Injectable, Optional } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Inject, Injectable, Logger } from '@nestjs/common';
 import { CLOCK } from './auth.constants';
 import { authError } from './auth.errors';
 import type { Clock } from './clock';
@@ -9,7 +9,6 @@ export interface RateLimitOptions {
   windowMs: number;
 }
 
-export const RATE_LIMIT_OPTIONS = Symbol('RATE_LIMIT_OPTIONS');
 const DEFAULTS: RateLimitOptions = { perEmail: 5, windowMs: 15 * 60_000 };
 
 /**
@@ -23,14 +22,11 @@ const DEFAULTS: RateLimitOptions = { perEmail: 5, windowMs: 15 * 60_000 };
 @Injectable()
 export class RateLimitGuard implements CanActivate {
   private readonly windows = new Map<string, { start: number; count: number }>();
-  private readonly options: RateLimitOptions;
+  private readonly logger = new Logger(RateLimitGuard.name);
+  /** Mutable only so specs can shrink the limits; production always uses DEFAULTS. */
+  readonly options: RateLimitOptions = { ...DEFAULTS };
 
-  constructor(
-    @Inject(CLOCK) private readonly clock: Clock,
-    @Optional() @Inject(RATE_LIMIT_OPTIONS) options?: Partial<RateLimitOptions>,
-  ) {
-    this.options = { ...DEFAULTS, ...options };
-  }
+  constructor(@Inject(CLOCK) private readonly clock: Clock) {}
 
   canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest();
@@ -40,7 +36,10 @@ export class RateLimitGuard implements CanActivate {
     const email = req.body?.email;
     if (typeof email === 'string' && email) {
       const allowed = this.hit(`${route}:${normalizeEmail(email)}`, this.options.perEmail, now);
-      if (!allowed) throw authError(429, 'RATE_LIMITED', 'Too many requests. Try again later.');
+      if (!allowed) {
+        this.logger.warn(`rate_limited route=${route}`);
+        throw authError(429, 'RATE_LIMITED', 'Too many requests. Try again later.');
+      }
     }
     return true;
   }

@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { UnitOfWork } from '../db/database.module';
 import {
   areaForRoles,
@@ -23,6 +23,8 @@ export interface SignedIn {
 
 @Injectable()
 export class SignInService {
+  private readonly logger = new Logger(SignInService.name);
+
   constructor(
     @Inject(UNIT_OF_WORK) private readonly uow: UnitOfWork,
     @Inject(IDENTITY_PROVIDER) private readonly idp: IdentityProvider,
@@ -40,11 +42,17 @@ export class SignInService {
     // guesses cannot all slip past the lock. While locked the password is not checked, so a
     // correct one is refused too.
     const claim = await accounts.claimAttempt(account.id, now);
-    if (!claim.granted) throw this.locked(claim.lockedUntil ?? now);
+    if (!claim.granted) {
+      this.logger.warn(`sign_in_refused code=ACCOUNT_LOCKED accountId=${account.id}`);
+      throw this.locked(claim.lockedUntil ?? now);
+    }
 
     const auth = await this.idp.verifyPassword(email, String(input.password ?? ''));
     if (!auth) {
-      if (claim.lockedUntil && claim.lockedUntil > now) throw this.locked(claim.lockedUntil);
+      if (claim.lockedUntil && claim.lockedUntil > now) {
+        this.logger.warn(`account_locked accountId=${account.id} failedAttempts=${claim.failedAttempts}`);
+        throw this.locked(claim.lockedUntil);
+      }
       throw this.invalid(Math.max(0, LOCKOUT_THRESHOLD - claim.failedAttempts));
     }
 
@@ -52,6 +60,7 @@ export class SignInService {
     if (account.roles.includes('delivery_partner')) {
       const application = await accounts.findApplicationByAccount(account.id);
       if (application?.status !== 'approved') {
+        this.logger.warn(`sign_in_refused code=PARTNER_PENDING accountId=${account.id}`);
         throw authError(403, 'PARTNER_PENDING', 'Your partner application is awaiting approval.');
       }
     }
