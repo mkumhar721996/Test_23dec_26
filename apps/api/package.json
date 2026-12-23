@@ -12,7 +12,7 @@
     "start": "node dist/main.js",
     "migrate": "pnpm build && node dist/db/migrate.js",
     "seed:admin": "pnpm build && node dist/auth/seed-admin.js",
-    "typecheck":"tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {

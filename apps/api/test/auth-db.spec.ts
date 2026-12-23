@@ -19,6 +19,7 @@ describe.runIf(url)('Auth repositories on PostgreSQL', () => {
   const idp = new FakeIdentityProvider();
 
   beforeAll(async () => {
+    if (!/test/i.test(new URL(url!).pathname)) throw new Error('TEST_DATABASE_URL must name a database containing "test".');
     pool = new Pool({ connectionString: url });
     await pool.query('drop schema public cascade; create schema public');
     await migrate(pool, join(__dirname, '..', 'migrations'));
@@ -57,6 +58,8 @@ describe.runIf(url)('Auth repositories on PostgreSQL', () => {
     const results = await Promise.allSettled([svc.confirm(token, 'A-password-1'), svc.confirm(token, 'B-password-2')]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect(await svc.inspect(token)).toBe('used');
-    expect(hashToken(token)).not.toBe(token);
+    const stored = await pool.query('select token_hash from password_reset_tokens');
+    expect(stored.rows.map((r) => r.token_hash)).toContain(hashToken(token));
+    expect(stored.rows.map((r) => r.token_hash)).not.toContain(token);
   });
 });

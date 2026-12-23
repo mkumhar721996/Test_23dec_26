@@ -3,6 +3,8 @@ import { decodeJwt } from 'jose';
 import { authError } from './auth.errors';
 import type { IdentityProvider } from './identity-provider';
 
+const TIMEOUT_MS = 10_000;
+
 function env(name: string): string {
   const value = process.env[name];
   if (!value) throw authError(503, 'AUTH_NOT_CONFIGURED', `${name} is not set.`);
@@ -25,6 +27,7 @@ export class Auth0IdentityProvider implements IdentityProvider {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   }
 
@@ -37,10 +40,11 @@ export class Auth0IdentityProvider implements IdentityProvider {
     });
     if (res.status === 400) {
       const body = (await res.json()) as { code?: string };
-      if (body.code === 'user_exists' || body.code === 'invalid_signup') {
+      if (body.code === 'user_exists') {
         throw authError(409, 'EMAIL_TAKEN', 'An account with this email already exists.');
       }
     }
+    if (res.status === 400) throw authError(400, 'INVALID_SIGNUP', 'The email or password was not accepted.');
     if (!res.ok) throw authError(502, 'IDENTITY_PROVIDER_ERROR', 'Could not create the account. Try again.');
     const body = (await res.json()) as { _id: string };
     return { sub: `auth0|${body._id}` };
@@ -77,6 +81,7 @@ export class Auth0IdentityProvider implements IdentityProvider {
       method: 'PATCH',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${access_token}` },
       body: JSON.stringify({ password, connection: this.connection }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw authError(502, 'IDENTITY_PROVIDER_ERROR', 'Could not update the password. Try again.');
   }

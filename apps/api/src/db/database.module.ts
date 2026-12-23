@@ -1,4 +1,4 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Logger, Module } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PgAccountsRepository, type AccountsRepository } from '../auth/accounts.repository';
 import { UNIT_OF_WORK } from '../auth/auth.constants';
@@ -44,16 +44,21 @@ export class PgUnitOfWork implements UnitOfWork {
 
   async run<T>(fn: (repos: Repos) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
+    let broken = false;
     try {
       await client.query('begin');
       const result = await fn(pgRepos(client));
       await client.query('commit');
       return result;
     } catch (e) {
-      await client.query('rollback');
+      try {
+        await client.query('rollback');
+      } catch {
+        broken = true;
+      }
       throw e;
     } finally {
-      client.release();
+      client.release(broken || undefined);
     }
   }
 }
@@ -63,7 +68,12 @@ export class PgUnitOfWork implements UnitOfWork {
   providers: [
     {
       provide: PG_POOL,
-      useFactory: () => new Pool({ connectionString: process.env.DATABASE_URL }),
+      useFactory: () => {
+        const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+        // An idle client dropping its connection emits 'error'; unhandled, it would crash the process.
+        pool.on('error', (err) => Logger.error(`Idle database client error: ${err.message}`, 'Database'));
+        return pool;
+      },
     },
     { provide: UNIT_OF_WORK, useFactory: (pool: Pool) => new PgUnitOfWork(pool), inject: [PG_POOL] },
   ],

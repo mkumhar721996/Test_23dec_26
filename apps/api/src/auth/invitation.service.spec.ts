@@ -36,11 +36,17 @@ describe('InvitationService', () => {
     });
   });
 
-  it('accepts on day 7 and refuses an invitation older than 7 days', async () => {
+  it('accepts on day 7', async () => {
     const token = await invite('admin');
     clock.advance(7 * DAY);
     expect(await svc.inspect(token)).toMatchObject({ state: 'valid' });
-    clock.advance(1);
+    await svc.accept(token, 'Correct-horse9');
+    expect(await uow.repos.accounts.findByEmail(email)).toBeDefined();
+  });
+
+  it('refuses an invitation older than 7 days', async () => {
+    const token = await invite('admin');
+    clock.advance(7 * DAY + 1);
     expect(await svc.inspect(token)).toMatchObject({ state: 'expired' });
     await expect(svc.accept(token, 'Correct-horse9')).rejects.toMatchObject({
       status: 410,

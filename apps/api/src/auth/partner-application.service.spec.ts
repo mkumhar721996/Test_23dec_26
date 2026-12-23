@@ -29,7 +29,15 @@ describe('PartnerApplicationService', () => {
     expect((await uow.repos.accounts.findApplicationByAccount(acc.id))!.status).toBe('approved');
   });
 
-  it('answers 404 for an unknown or decided application', async () => {
+  it('answers 404 for an unknown application', async () => {
     await expect(svc.approve('missing', 'admin-1')).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('answers 404 for an already decided application', async () => {
+    await svc.apply(form);
+    const acc = (await uow.repos.accounts.findByEmail(form.email))!;
+    const app = (await uow.repos.accounts.findApplicationByAccount(acc.id))!;
+    await svc.approve(app.id, 'admin-1');
+    await expect(svc.approve(app.id, 'admin-1')).rejects.toMatchObject({ status: 404 });
   });
 });

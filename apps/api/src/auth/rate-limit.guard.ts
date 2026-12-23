@@ -16,7 +16,9 @@ const DEFAULTS: RateLimitOptions = { perEmail: 5, windowMs: 15 * 60_000 };
  * Fixed-window throttle for the public routes that send email, create accounts or check passwords.
  * Counts per email in the body, per route. There is deliberately no per-address counter: the only
  * caller is the Web App server, which forwards no client address, so `req.ip` would be the same
- * for every visitor. In-memory: each API instance limits on its own.
+ * for every visitor. Accepted trade-off: anyone can spend a victim's 5 requests per window (a lockout
+ * nuisance) and nothing slows guessing across many emails; restore a per-address counter once the
+ * Web App forwards the real client address. In-memory: each API instance limits on its own.
  */
 @Injectable()
 export class RateLimitGuard implements CanActivate {

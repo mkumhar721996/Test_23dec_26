@@ -16,7 +16,10 @@ describe('SignUpService', () => {
   it('creates a buyer or seller account', async () => {
     const r = await svc.signUp({ email: 'amara@example.com', password: 'Correct-horse9', accountType: 'seller' });
     expect(r.roles).toEqual(['seller']);
-    expect(await uow.repos.accounts.findByEmail('amara@example.com')).toBeDefined();
+    expect(await uow.repos.accounts.findByEmail('amara@example.com')).toMatchObject({
+      email: 'amara@example.com',
+      roles: ['seller'],
+    });
     expect(idp.created).toEqual(['amara@example.com']);
     expect(r.accessToken).toBeTruthy();
   });
