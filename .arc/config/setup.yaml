@@ -1,21 +1,18 @@
 components:
   comp_background_worker:
     mode: local
-    test_command: cd apps/worker && pnpm exec vitest run --reporter=default --reporter=junit
-      --outputFile.junit=coverage/arc-vitest-junit.xml
+    test_command: cd apps/worker && pnpm exec vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/arc-vitest-junit.xml --run
     build_command: cd apps/worker && pnpm exec tsc -p tsconfig.build.json
-    start_command: cd apps/worker && pnpm exec tsx src/main.ts --host {host} --port
-      {port}
-    devloop_command: cd apps/worker && pnpm exec tsc --noEmit && pnpm exec vitest
-      run
+    start_command: cd apps/worker && pnpm exec tsx src/main.ts --host {host} --port {port}
+    devloop_command: cd apps/worker && pnpm exec tsc --noEmit && pnpm exec vitest run
     port_env: COMP_BACKGROUND_WORKER_PORT
     base_port: 8082
     ready_check:
       url: http://localhost:{port}/
+    install_command: cd apps/worker && pnpm add {name}@{version}
   comp_commerce_api:
     mode: local
-    test_command: cd apps/api && pnpm exec vitest run --reporter=default --reporter=junit
-      --outputFile.junit=coverage/arc-vitest-junit.xml
+    test_command: cd apps/api && pnpm exec vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/arc-vitest-junit.xml --run
     build_command: cd apps/api && pnpm run build
     start_command: cd apps/api && pnpm run build && HOST={host} PORT={port} node dist/main.js
     devloop_command: cd apps/api && pnpm run typecheck && pnpm exec vitest run
@@ -23,11 +20,11 @@ components:
     base_port: 8081
     ready_check:
       url: http://localhost:{port}/
+    install_command: cd apps/api && pnpm add {name}@{version}
   comp_web_app:
     mode: local
     e2e_command: cd apps/web && pnpm exec playwright test
-    test_command: cd apps/web && pnpm exec vitest run --reporter=default --reporter=junit
-      --outputFile.junit=coverage/arc-vitest-junit.xml
+    test_command: cd apps/web && pnpm exec vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/arc-vitest-junit.xml --run
     build_command: cd apps/web && pnpm run build
     start_command: cd apps/web && pnpm exec next dev --hostname {host} --port {port}
     devloop_command: cd apps/web && pnpm run typecheck && pnpm exec vitest run
@@ -36,16 +33,11 @@ components:
     ready_check:
       url: http://localhost:{port}/
     primary: true
+    install_command: cd apps/web && pnpm add {name}@{version}
 commands:
-  test: (cd apps/worker && pnpm exec vitest run --reporter=default --reporter=junit
-    --outputFile.junit=coverage/arc-vitest-junit.xml) && (cd apps/api && pnpm exec
-    vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/arc-vitest-junit.xml)
-    && (cd apps/web && pnpm exec vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/arc-vitest-junit.xml)
-  build: (cd apps/worker && pnpm exec tsc -p tsconfig.build.json) && (cd apps/api
-    && pnpm run build) && (cd apps/web && pnpm run build)
-  devloop: (cd apps/worker && pnpm exec tsc --noEmit && pnpm exec vitest run) && (cd
-    apps/api && pnpm run typecheck && pnpm exec vitest run) && (cd apps/web && pnpm
-    run typecheck && pnpm exec vitest run)
+  test: (cd apps/worker && pnpm exec vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/arc-vitest-junit.xml) && (cd apps/api && pnpm exec vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/arc-vitest-junit.xml) && (cd apps/web && pnpm exec vitest run --reporter=default --reporter=junit --outputFile.junit=coverage/arc-vitest-junit.xml)
+  build: (cd apps/worker && pnpm exec tsc -p tsconfig.build.json) && (cd apps/api && pnpm run build) && (cd apps/web && pnpm run build)
+  devloop: (cd apps/worker && pnpm exec tsc --noEmit && pnpm exec vitest run) && (cd apps/api && pnpm run typecheck && pnpm exec vitest run) && (cd apps/web && pnpm run typecheck && pnpm exec vitest run)
 ui_tests:
   framework: playwright
   command: cd apps/web && pnpm exec playwright test
@@ -53,8 +45,11 @@ test_junit_report:
 - apps/worker/coverage/arc-vitest-junit.xml
 - apps/api/coverage/arc-vitest-junit.xml
 - apps/web/coverage/arc-vitest-junit.xml
-setup_command: (cd apps/api && pnpm install --frozen-lockfile) && (cd apps/web &&
-  pnpm install --frozen-lockfile) && (cd apps/worker && pnpm install --frozen-lockfile)
+setup_command: (cd apps/api && pnpm install --frozen-lockfile) && (cd apps/web && pnpm install --frozen-lockfile) && (cd apps/worker && pnpm install --frozen-lockfile)
 toolchain:
   node: '22'
   pnpm: 12.23.0
+requires_tools:
+- pnpm
+package_install_commands:
+  pnpm: pnpm add {name}@{version}
