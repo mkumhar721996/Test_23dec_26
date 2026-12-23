@@ -65,6 +65,7 @@ paths:
         '401': { description: INVALID_CREDENTIALS (with attemptsLeft) }
         '403': { description: PARTNER_PENDING }
         '423': { description: ACCOUNT_LOCKED (with lockedUntil) }
+        '429': { description: RATE_LIMITED (too many requests from this address or for this email) }
   /auth/sign-out:
     post:
       security: [{ bearer: [] }]

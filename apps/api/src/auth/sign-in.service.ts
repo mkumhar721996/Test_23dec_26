@@ -36,17 +36,16 @@ export class SignInService {
     if (!account) throw this.invalid();
 
     const now = new Date(this.clock.now());
-    if (account.lockedUntil) {
-      // While locked the password is not even checked, so a correct one is refused too.
-      if (account.lockedUntil > now) throw this.locked(account.lockedUntil);
-      await accounts.clearEndedLock(account.id, now);
-    }
+    // The attempt is reserved atomically before the password is checked, so a burst of parallel
+    // guesses cannot all slip past the lock. While locked the password is not checked, so a
+    // correct one is refused too.
+    const claim = await accounts.claimAttempt(account.id, now);
+    if (!claim.granted) throw this.locked(claim.lockedUntil ?? now);
 
     const auth = await this.idp.verifyPassword(email, String(input.password ?? ''));
     if (!auth) {
-      const failure = await accounts.recordFailure(account.id, now);
-      if (failure.lockedUntil && failure.lockedUntil > now) throw this.locked(failure.lockedUntil);
-      throw this.invalid(Math.max(0, LOCKOUT_THRESHOLD - failure.failedAttempts));
+      if (claim.lockedUntil && claim.lockedUntil > now) throw this.locked(claim.lockedUntil);
+      throw this.invalid(Math.max(0, LOCKOUT_THRESHOLD - claim.failedAttempts));
     }
 
     await accounts.resetFailures(account.id);

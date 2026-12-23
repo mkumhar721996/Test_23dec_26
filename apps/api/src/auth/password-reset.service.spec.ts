@@ -64,7 +64,7 @@ describe('PasswordResetService', () => {
   it('does not clear a lockout', async () => {
     const token = await issue();
     const acc = (await uow.repos.accounts.findByEmail(email))!;
-    for (let i = 0; i < 5; i++) await uow.repos.accounts.recordFailure(acc.id, new Date(clock.now()));
+    for (let i = 0; i < 5; i++) await uow.repos.accounts.claimAttempt(acc.id, new Date(clock.now()));
     await svc.confirm(token, 'New-password-1');
     expect((await uow.repos.accounts.findByEmail(email))!.lockedUntil).not.toBeNull();
   });

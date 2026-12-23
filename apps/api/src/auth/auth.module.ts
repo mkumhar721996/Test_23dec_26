@@ -8,6 +8,7 @@ import { InvitationsController } from './invitations.controller';
 import { PartnerApplicationService } from './partner-application.service';
 import { PartnerApplicationsController } from './partner-applications.controller';
 import { PasswordResetService } from './password-reset.service';
+import { RateLimitGuard } from './rate-limit.guard';
 import { RolesGuard } from './roles.guard';
 import { SessionGuard } from './session.guard';
 import { SessionService } from './session.service';
@@ -29,6 +30,7 @@ import { Auth0TokenVerifier } from './token-verifier';
     PartnerApplicationService,
     SessionGuard,
     RolesGuard,
+    RateLimitGuard,
   ],
 })
 export class AuthModule {}

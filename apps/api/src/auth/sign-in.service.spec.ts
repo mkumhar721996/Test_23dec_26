@@ -88,6 +88,13 @@ describe('SignInService', () => {
     expect(idp.verifyCalls).toBe(5);
   });
 
+  it('lets only 5 parallel guesses reach the identity provider', async () => {
+    await seed('buyer');
+    const results = await Promise.allSettled(Array.from({ length: 20 }, () => svc.signIn(wrong)));
+    expect(idp.verifyCalls).toBe(5);
+    expect(results.filter((r) => r.status === 'rejected' && r.reason.status === 423).length).toBeGreaterThanOrEqual(15);
+  });
+
   it('accepts the correct password once the lockout has ended', async () => {
     await seed('buyer');
     await lock();

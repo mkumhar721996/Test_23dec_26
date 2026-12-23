@@ -24,11 +24,16 @@ export interface AccountsRepository {
   findById(id: string): Promise<Account | undefined>;
   /** Throws 409 EMAIL_TAKEN when the email already has an account. */
   create(input: { email: string; auth0Sub: string; roles: string[] }): Promise<Account>;
-  /** One atomic statement: counts the failure and starts the lockout at the threshold. */
-  recordFailure(id: string, now: Date): Promise<{ failedAttempts: number; lockedUntil: Date | null }>;
+  /**
+   * Reserves one password attempt before the password is checked, in one atomic statement: refused
+   * (`granted: false`) while locked, otherwise counts the attempt (restarting the count once a lock
+   * has ended) and starts the lockout at the threshold. A successful sign-in resets it.
+   */
+  claimAttempt(
+    id: string,
+    now: Date,
+  ): Promise<{ granted: boolean; failedAttempts: number; lockedUntil: Date | null }>;
   resetFailures(id: string): Promise<void>;
-  /** Clears a lockout that has ended (one conditional update). */
-  clearEndedLock(id: string, now: Date): Promise<void>;
   createApplication(accountId: string, fullName: string, now: Date): Promise<PartnerApplication>;
   findApplicationByAccount(accountId: string): Promise<PartnerApplication | undefined>;
   approveApplication(id: string, adminId: string, now: Date): Promise<boolean>;
@@ -94,28 +99,30 @@ export class PgAccountsRepository implements AccountsRepository {
     return (await this.findById(id))!;
   }
 
-  async recordFailure(id: string, now: Date) {
+  async claimAttempt(id: string, now: Date) {
+    // The row lock serialises concurrent claims; the loser re-checks the where clause on the new row.
     const { rows } = await this.db.query(
-      `update accounts set failed_attempts = failed_attempts + 1,
-         locked_until = case when failed_attempts + 1 >= $3
-           then $2::timestamptz + ($4 * interval '1 millisecond') else locked_until end
-       where id = $1 returning failed_attempts, locked_until`,
+      `update accounts set
+         failed_attempts = (case when locked_until <= $2 then 0 else failed_attempts end) + 1,
+         locked_until = case
+           when (case when locked_until <= $2 then 0 else failed_attempts end) + 1 >= $3
+             then $2::timestamptz + ($4 * interval '1 millisecond')
+           else null end
+       where id = $1 and (locked_until is null or locked_until <= $2)
+       returning failed_attempts, locked_until`,
       [id, now, LOCKOUT_THRESHOLD, LOCKOUT_MS],
     );
-    return { failedAttempts: rows[0].failed_attempts, lockedUntil: rows[0].locked_until };
+    if (rows[0]) {
+      return { granted: true, failedAttempts: rows[0].failed_attempts, lockedUntil: rows[0].locked_until };
+    }
+    const current = await this.findById(id);
+    return { granted: false, failedAttempts: current?.failedAttempts ?? 0, lockedUntil: current?.lockedUntil ?? null };
   }
 
   async resetFailures(id: string): Promise<void> {
     await this.db.query(
       'update accounts set failed_attempts = 0, locked_until = null where id = $1 and failed_attempts > 0',
       [id],
-    );
-  }
-
-  async clearEndedLock(id: string, now: Date): Promise<void> {
-    await this.db.query(
-      'update accounts set failed_attempts = 0, locked_until = null where id = $1 and locked_until <= $2',
-      [id, now],
     );
   }
 

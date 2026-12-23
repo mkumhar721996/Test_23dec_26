@@ -55,23 +55,20 @@ export class FakeUnitOfWork implements UnitOfWork {
         d().accounts.push(a);
         return a;
       },
-      recordFailure: async (id, now) => {
+      claimAttempt: async (id, now) => {
         const a = d().accounts.find((x) => x.id === id)!;
+        if (a.lockedUntil && a.lockedUntil > now) {
+          return { granted: false, failedAttempts: a.failedAttempts, lockedUntil: a.lockedUntil };
+        }
+        if (a.lockedUntil) a.failedAttempts = 0;
         a.failedAttempts += 1;
-        if (a.failedAttempts >= LOCKOUT_THRESHOLD) a.lockedUntil = new Date(now.getTime() + LOCKOUT_MS);
-        return { failedAttempts: a.failedAttempts, lockedUntil: a.lockedUntil };
+        a.lockedUntil = a.failedAttempts >= LOCKOUT_THRESHOLD ? new Date(now.getTime() + LOCKOUT_MS) : null;
+        return { granted: true, failedAttempts: a.failedAttempts, lockedUntil: a.lockedUntil };
       },
       resetFailures: async (id) => {
         const a = d().accounts.find((x) => x.id === id)!;
         a.failedAttempts = 0;
         a.lockedUntil = null;
-      },
-      clearEndedLock: async (id, now) => {
-        const a = d().accounts.find((x) => x.id === id)!;
-        if (a.lockedUntil && a.lockedUntil <= now) {
-          a.failedAttempts = 0;
-          a.lockedUntil = null;
-        }
       },
       createApplication: async (accountId, fullName, now) => {
         const app: PartnerApplication = {

@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, Inject, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { PartnerApplicationService } from './partner-application.service';
+import { RateLimitGuard } from './rate-limit.guard';
 import { Roles, RolesGuard } from './roles.guard';
 import { SessionGuard, type AuthContext } from './session.guard';
 
@@ -8,6 +9,7 @@ export class PartnerApplicationsController {
   constructor(@Inject(PartnerApplicationService) private readonly applications: PartnerApplicationService) {}
 
   @Post()
+  @UseGuards(RateLimitGuard)
   apply(@Body() body: any) {
     return this.applications.apply({ fullName: body?.fullName, email: body?.email, password: body?.password });
   }

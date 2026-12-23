@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { areaForRoles } from './auth.constants';
 import { PasswordResetService } from './password-reset.service';
+import { RateLimitGuard } from './rate-limit.guard';
 import { SessionGuard, type AuthContext } from './session.guard';
 import { SessionService } from './session.service';
 import { SignInService } from './sign-in.service';
@@ -16,12 +17,14 @@ export class AuthController {
   ) {}
 
   @Post('sign-up')
+  @UseGuards(RateLimitGuard)
   create(@Body() body: any) {
     return this.signUp.signUp({ email: body?.email, password: body?.password, accountType: body?.accountType });
   }
 
   @Post('sign-in')
   @HttpCode(200)
+  @UseGuards(RateLimitGuard)
   login(@Body() body: any) {
     return this.signIn.signIn({ email: body?.email, password: body?.password });
   }
@@ -49,6 +52,7 @@ export class AuthController {
 
   @Post('password-reset/request')
   @HttpCode(202)
+  @UseGuards(RateLimitGuard)
   async requestReset(@Body() body: any): Promise<void> {
     await this.resets.request(body?.email);
   }

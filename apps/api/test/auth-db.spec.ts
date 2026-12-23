@@ -26,10 +26,11 @@ describe.runIf(url)('Auth repositories on PostgreSQL', () => {
   });
   afterAll(() => pool?.end());
 
-  it('counts 5 concurrent wrong passwords as 5 failures and locks', async () => {
+  it('grants only 5 of 12 concurrent attempts and then locks', async () => {
     const { id } = await uow.repos.accounts.create({ email: 'race@example.com', auth0Sub: 'auth0|race', roles: ['buyer'] });
     const now = new Date();
-    await Promise.all(Array.from({ length: 5 }, () => uow.repos.accounts.recordFailure(id, now)));
+    const claims = await Promise.all(Array.from({ length: 12 }, () => uow.repos.accounts.claimAttempt(id, now)));
+    expect(claims.filter((c) => c.granted)).toHaveLength(5);
     const account = (await uow.repos.accounts.findById(id))!;
     expect(account.failedAttempts).toBe(5);
     expect(account.lockedUntil).not.toBeNull();
