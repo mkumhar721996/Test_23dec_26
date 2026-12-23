@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Style guide</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="prototype-utils.css">
+  <style>
+    .sg { max-width: var(--container-max); margin-inline: auto; padding: var(--space-4) var(--space-3); }
+    .sg section { padding-block: var(--space-4); border-top: var(--border-width) solid var(--color-border); }
+    .sg table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+    .sg td, .sg th { text-align: left; padding: var(--space-1) var(--space-2); border-bottom: var(--border-width) solid var(--color-border); vertical-align: middle; }
+    .sw-chip { height: var(--control-height-lg); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); margin-bottom: var(--space-2); }
+    .sw small { display: block; color: var(--color-muted); }
+    .bar { height: var(--space-2); background: var(--color-primary); }
+    .rad { width: var(--control-height-md); height: var(--control-height-md); background: var(--color-info-bg); border: var(--border-width) solid var(--color-primary); }
+    .frame { position: relative; overflow: hidden; min-height: calc(var(--control-height-lg) * 5); border: var(--border-width) dashed var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); background: var(--color-surface); }
+    .frame-sm { min-height: calc(var(--control-height-lg) * 2); }
+    .frame .backdrop, .frame .modal, .frame .drawer, .frame .toast { position: absolute; }
+    .label { font-size: var(--font-size-sm); color: var(--color-muted); }
+    .dark-chip { color: var(--color-on-primary); }
+  </style>
+</head>
+<body>
+<main class="sg stack-lg">
+  <header>
+    <h1>Style guide</h1>
+    <p class="text-muted">Tokens, utilities, components and UI guidelines for the Web App.</p>
+  </header>
+
+  <section class="stack" id="colors">
+    <h2>Color tokens</h2>
+    <div class="grid">
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-fg)"></div><code>--color-fg</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-bg)"></div><code>--color-bg</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-primary)"></div><code>--color-primary</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-primary-hover)"></div><code>--color-primary-hover</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-on-primary)"></div><code>--color-on-primary</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-muted)"></div><code>--color-muted</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-surface)"></div><code>--color-surface</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-border)"></div><code>--color-border</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-danger)"></div><code>--color-danger</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-danger-hover)"></div><code>--color-danger-hover</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-success)"></div><code>--color-success</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-warning)"></div><code>--color-warning</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-info-bg)"></div><code>--color-info-bg</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-success-bg)"></div><code>--color-success-bg</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-warning-bg)"></div><code>--color-warning-bg</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-danger-bg)"></div><code>--color-danger-bg</code></div>
+      <div class="card sw"><div class="sw-chip" style="background:var(--color-overlay)"></div><code>--color-overlay</code></div>
+    </div>
+  </section>
+
+  <section class="stack" id="scales">
+    <h2>Spacing, radius, type</h2>
+    <table>
+      <tr><th>Token</th><th>Sample</th></tr>
+      <tr><td><code>--space-1</code></td><td><div class="bar" style="width:var(--space-1)"></div></td></tr>
+      <tr><td><code>--space-2</code></td><td><div class="bar" style="width:var(--space-2)"></div></td></tr>
+      <tr><td><code>--space-3</code></td><td><div class="bar" style="width:var(--space-3)"></div></td></tr>
+      <tr><td><code>--space-4</code></td><td><div class="bar" style="width:var(--space-4)"></div></td></tr>
+      <tr><td><code>--radius-sm</code></td><td><div class="rad" style="border-radius:var(--radius-sm)"></div></td></tr>
+      <tr><td><code>--radius-md</code></td><td><div class="rad" style="border-radius:var(--radius-md)"></div></td></tr>
+      <tr><td><code>--radius-lg</code></td><td><div class="rad" style="border-radius:var(--radius-lg)"></div></td></tr>
+      <tr><td><code>--radius-full</code></td><td><div class="rad" style="border-radius:var(--radius-full)"></div></td></tr>
+      <tr><td><code>--font-size-sm</code></td><td><span style="font-size:var(--font-size-sm)">The quick brown fox</span></td></tr>
+      <tr><td><code>--font-size-md</code></td><td><span style="font-size:var(--font-size-md)">The quick brown fox</span></td></tr>
+      <tr><td><code>--font-size-lg</code></td><td><span style="font-size:var(--font-size-lg)">The quick brown fox</span></td></tr>
+      <tr><td><code>--font-size-xl</code></td><td><span style="font-size:var(--font-size-xl)">The quick brown fox</span></td></tr>
+      <tr><td><code>--font-sans</code></td><td><span style="font-family:var(--font-sans)">The quick brown fox</span></td></tr>
+      <tr><td><code>--font-weight-regular</code></td><td><span style="font-weight:var(--font-weight-regular)">The quick brown fox</span></td></tr>
+      <tr><td><code>--font-weight-medium</code></td><td><span style="font-weight:var(--font-weight-medium)">The quick brown fox</span></td></tr>
+      <tr><td><code>--font-weight-bold</code></td><td><span style="font-weight:var(--font-weight-bold)">The quick brown fox</span></td></tr>
+      <tr><td><code>--line-height-base</code></td><td><span style="line-height:var(--line-height-base)">Base line height</span></td></tr>
+      <tr><td><code>--opacity-disabled</code></td><td><span style="opacity:var(--opacity-disabled)">Disabled opacity</span></td></tr>
+    </table>
+    <h3>Sizing, motion and layering tokens</h3>
+    <p class="text-sm text-muted">Applied by the components below:
+      <code>--control-height-sm</code> <code>--control-height-md</code> <code>--control-height-lg</code>
+      <code>--border-width</code> <code>--focus-ring-width</code> <code>--icon-size</code> <code>--avatar-size</code>
+      <code>--switch-width</code> <code>--switch-height</code> <code>--switch-knob-size</code>
+      <code>--drawer-width</code> <code>--modal-width</code> <code>--menu-min-width</code> <code>--toast-width</code>
+      <code>--grid-min</code> <code>--skeleton-height</code> <code>--container-max</code>
+      <code>--spin-duration-ms</code> <code>--z-dropdown</code> <code>--z-overlay</code> <code>--z-modal</code> <code>--z-toast</code></p>
+    <div class="cluster">
+      <div class="rad" style="width:var(--control-height-sm);height:var(--control-height-sm)" title="control-height-sm"></div>
+      <div class="rad" style="width:var(--control-height-md);height:var(--control-height-md)" title="control-height-md"></div>
+      <div class="rad" style="width:var(--control-height-lg);height:var(--control-height-lg)" title="control-height-lg"></div>
+      <div class="rad" style="width:var(--icon-size);height:var(--icon-size)" title="icon-size"></div>
+      <div class="rad" style="width:var(--avatar-size);height:var(--avatar-size);border-radius:var(--radius-full)" title="avatar-size"></div>
+    </div>
+  </section>
+
+  <section class="stack" id="aliases">
+    <h2>Component alias tokens</h2>
+    <table>
+      <tr><th>Token</th><th>CSS variable</th><th>Sample</th></tr>
+      <tr><td>button-primary-background / -foreground / -background-hover</td><td><code>--button-primary-background</code></td><td><span class="badge" style="background:var(--button-primary-background);color:var(--button-primary-foreground)">primary</span> <span class="badge" style="background:var(--button-primary-background-hover);color:var(--button-primary-foreground)">hover</span></td></tr>
+      <tr><td>button-secondary-background / -foreground / -border</td><td><code>--button-secondary-background</code></td><td><span class="badge" style="background:var(--button-secondary-background);color:var(--button-secondary-foreground);border:var(--border-width) solid var(--button-secondary-border)">secondary</span></td></tr>
+      <tr><td>button-danger-background / -foreground / -background-hover</td><td><code>--button-danger-background</code></td><td><span class="badge" style="background:var(--button-danger-background);color:var(--button-danger-foreground)">danger</span> <span class="badge" style="background:var(--button-danger-background-hover);color:var(--button-danger-foreground)">hover</span></td></tr>
+      <tr><td>button-default-radius / -padding</td><td><code>--button-default-radius</code>, <code>--button-default-padding</code></td><td><span class="btn btn-secondary">Button</span></td></tr>
+      <tr><td>card-default-background / -foreground / -border / -radius / -padding</td><td><code>--card-default-background</code>…</td><td><span class="card" style="display:inline-block">Card</span></td></tr>
+    </table>
+  </section>
+
+  <section class="stack" id="layout">
+    <h2>Layout helpers</h2>
+    <p class="label"><code>.stack</code> / <code>.stack-sm</code> / <code>.stack-lg</code></p>
+    <div class="stack card"><span class="badge">One</span><span class="badge">Two</span><span class="badge">Three</span></div>
+    <p class="label"><code>.cluster</code> / <code>.cluster-lg</code></p>
+    <div class="cluster card"><span class="badge">One</span><span class="badge">Two</span><span class="badge">Three</span></div>
+    <p class="label"><code>.grid</code></p>
+    <div class="grid"><div class="card">A</div><div class="card">B</div><div class="card">C</div></div>
+    <p class="label"><code>.container</code>, <code>.p-2/3/4</code>, <code>.text-sm</code>, <code>.text-lg</code>, <code>.text-muted</code>, <code>.text-danger</code>, <code>.font-bold</code></p>
+    <div class="card"><span class="text-sm">Small</span> <span class="text-lg">Large</span> <span class="text-muted">Muted</span> <span class="text-danger">Danger</span> <span class="font-bold">Bold</span></div>
+  </section>
+
+  <section class="stack" id="buttons">
+    <h2>Buttons</h2>
+    <div class="cluster">
+      <button class="btn btn-primary">Primary</button>
+      <button class="btn btn-secondary">Secondary</button>
+      <button class="btn btn-ghost">Ghost</button>
+      <button class="btn btn-danger">Danger</button>
+    </div>
+    <div class="cluster">
+      <button class="btn btn-primary" disabled>Primary</button>
+      <button class="btn btn-secondary" disabled>Secondary</button>
+      <button class="btn btn-ghost" disabled>Ghost</button>
+      <button class="btn btn-danger" disabled>Danger</button>
+      <span class="label">disabled</span>
+    </div>
+    <div class="cluster">
+      <button class="btn btn-primary btn-sm">Small</button>
+      <button class="btn btn-primary">Medium</button>
+      <button class="btn btn-primary btn-lg">Large</button>
+      <button class="btn btn-secondary btn-icon" aria-label="Add">+</button>
+      <button class="btn btn-secondary btn-icon btn-sm" aria-label="Add">+</button>
+      <button class="btn btn-secondary btn-icon btn-lg" aria-label="Add">+</button>
+    </div>
+    <p class="label">Focus (tab to a button) shows the <code>:focus-visible</code> ring.</p>
+  </section>
+
+  <section class="stack" id="forms">
+    <h2>Form controls</h2>
+    <div class="grid">
+      <div class="field"><label for="f1">Name</label><input id="f1" class="input" placeholder="Jane Doe"><span class="field-hint">As shown on your order.</span></div>
+      <div class="field"><label for="f2">Email (invalid)</label><input id="f2" class="input is-invalid" value="jane@" aria-invalid="true"><span class="field-error">Enter a full email address.</span></div>
+      <div class="field"><label for="f3">Disabled</label><input id="f3" class="input" value="Locked" disabled></div>
+      <div class="field"><label for="f4">Country</label><select id="f4" class="select"><option>Canada</option><option>Mexico</option></select></div>
+      <div class="field"><label for="f5">Select (invalid)</label><select id="f5" class="select is-invalid"><option>Choose…</option></select><span class="field-error">Choose an option.</span></div>
+      <div class="field"><label for="f6">Select (disabled)</label><select id="f6" class="select" disabled><option>Canada</option></select></div>
+      <div class="field"><label for="f7">Notes</label><textarea id="f7" class="textarea" placeholder="Anything we should know?"></textarea></div>
+      <div class="field"><label for="f8">Notes (invalid)</label><textarea id="f8" class="textarea is-invalid"></textarea><span class="field-error">Required.</span></div>
+      <div class="field"><label for="f9">Notes (disabled)</label><textarea id="f9" class="textarea" disabled></textarea></div>
+    </div>
+    <div class="cluster-lg">
+      <label class="choice"><input type="checkbox" class="checkbox"> Unchecked</label>
+      <label class="choice"><input type="checkbox" class="checkbox" checked> Checked</label>
+      <label class="choice"><input type="checkbox" class="checkbox is-invalid"> Invalid</label>
+      <label class="choice"><input type="checkbox" class="checkbox" disabled> Disabled</label>
+    </div>
+    <div class="cluster-lg">
+      <label class="choice"><input type="radio" name="r" class="radio"> Option</label>
+      <label class="choice"><input type="radio" name="r" class="radio" checked> Selected</label>
+      <label class="choice"><input type="radio" name="r2" class="radio is-invalid"> Invalid</label>
+      <label class="choice"><input type="radio" name="r3" class="radio" disabled> Disabled</label>
+    </div>
+    <div class="cluster-lg">
+      <label class="choice"><input type="checkbox" class="switch" role="switch"> Off</label>
+      <label class="choice"><input type="checkbox" class="switch" role="switch" checked> On</label>
+      <label class="choice"><input type="checkbox" class="switch is-invalid" role="switch"> Invalid</label>
+      <label class="choice"><input type="checkbox" class="switch" role="switch" disabled> Disabled</label>
+    </div>
+  </section>
+
+  <section class="stack" id="menus">
+    <h2>Dropdown and menu</h2>
+    <div class="frame frame-sm">
+      <div class="dropdown is-open">
+        <button class="btn btn-secondary" data-menu aria-haspopup="menu" aria-expanded="true">Sort by</button>
+        <div class="dropdown-menu is-open" role="menu">
+          <button class="dropdown-item" role="menuitemradio" aria-checked="true">Featured</button>
+          <button class="dropdown-item" role="menuitemradio" aria-checked="false">Price: low to high</button>
+          <button class="dropdown-item" role="menuitemradio" aria-checked="false" disabled>Unavailable</button>
+        </div>
+      </div>
+    </div>
+    <p class="label">Closed:</p>
+    <div class="dropdown">
+      <button class="btn btn-secondary" data-menu aria-haspopup="menu" aria-expanded="false">Sort by</button>
+      <div class="dropdown-menu" role="menu" hidden><button class="dropdown-item" role="menuitem">Featured</button></div>
+    </div>
+    <p class="label"><code>.menu</code></p>
+    <div class="menu" role="menu" style="max-width:var(--menu-min-width)">
+      <a href="#menus" role="menuitem">Profile</a>
+      <button role="menuitem">Sign out</button>
+    </div>
+  </section>
+
+  <section class="stack" id="tabs">
+    <h2>Tabs and accordion</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true">Details</button>
+      <button class="tab" role="tab" aria-selected="false">Reviews</button>
+      <button class="tab" role="tab" aria-selected="false" disabled>Disabled</button>
+    </div>
+    <div class="accordion">
+      <details class="disclosure" open><summary>Shipping</summary><div>Ships in 2 business days.</div></details>
+      <details class="disclosure"><summary>Returns</summary><div>Return within 30 days.</div></details>
+    </div>
+  </section>
+
+  <section class="stack" id="surfaces">
+    <h2>Card, badge, chip, avatar, divider</h2>
+    <div class="card stack-sm"><h3>Card title</h3><p class="text-muted">Card body copy.</p></div>
+    <div class="cluster">
+      <span class="badge">Default</span><span class="badge badge-neutral">Neutral</span><span class="badge badge-success">Success</span>
+      <span class="badge badge-warning">Warning</span><span class="badge badge-danger">Danger</span>
+    </div>
+    <div class="cluster">
+      <button class="chip">Unselected</button><button class="chip" aria-pressed="true">Selected</button>
+    </div>
+    <div class="cluster"><span class="avatar">JD</span><span class="avatar">AB</span></div>
+    <hr class="divider">
+  </section>
+
+  <section class="stack" id="overlays">
+    <h2>Overlays</h2>
+    <p class="label">Each sample is open inside its own frame; in the product the kit toggles <code>[hidden]</code> / <code>.is-open</code>.</p>
+    <p class="label"><code>.modal</code> + <code>.backdrop</code></p>
+    <div class="frame">
+      <div class="backdrop is-open"></div>
+      <div class="modal is-open" role="dialog" aria-label="Remove item">
+        <div class="stack"><h2>Remove item?</h2><p class="text-muted">It will be taken out of your bag.</p>
+        <div class="cluster"><button class="btn btn-danger">Remove item</button><button class="btn btn-secondary">Keep it</button></div></div>
+      </div>
+    </div>
+    <p class="label"><code>.drawer</code></p>
+    <div class="frame">
+      <div class="drawer is-open" role="dialog" aria-label="Filters"><div class="stack"><h2>Filters</h2><label class="choice"><input type="checkbox" class="checkbox"> In stock</label><button class="btn btn-primary">Apply filters</button></div></div>
+    </div>
+    <p class="label"><code>.toast</code></p>
+    <div class="frame frame-sm"><div class="toast is-open" role="status">Saved to your bag.</div></div>
+    <p class="label"><code>.tooltip</code></p>
+    <div class="frame frame-sm">
+      <span class="tooltip-wrap"><button class="btn btn-secondary btn-icon" aria-label="Help">?</button><span class="tooltip is-open" role="tooltip">Helpful hint</span></span>
+    </div>
+  </section>
+
+  <section class="stack" id="feedback">
+    <h2>Feedback</h2>
+    <div class="alert alert-info">Info: your order is being prepared.</div>
+    <div class="alert alert-success">Success: your address was saved.</div>
+    <div class="alert alert-warning">Warning: only two left in stock.</div>
+    <div class="alert alert-danger">Error: payment was declined.</div>
+    <div class="empty-state"><h3>Your bag is empty</h3><p>Add something to get started.</p><button class="btn btn-primary">Browse products</button></div>
+    <div class="stack-sm"><span class="skeleton" style="width:60%"></span><span class="skeleton"></span><span class="skeleton" style="width:80%"></span></div>
+    <div class="cluster"><span class="spinner" role="status" aria-label="Loading"></span><span class="text-muted">Loading…</span></div>
+  </section>
+
+  <section class="stack" id="guidelines">
+    <h2>UI guidelines</h2>
+    <h3>Navigation and information architecture</h3>
+    <ul>
+      <li>A top bar only, no sidebar, because the app has a single route today: the "Web App" name and one main navigation item, "Home", with a minimal footer. <code>layout.tsx</code> itself draws none of this, so the shell is a minimal frame around the page.</li>
+      <li>Below 640px the navigation collapses behind a "Menu" button, so the bar never overflows a phone.</li>
+      <li>When a second top-level section is added, add it to the nav in <code>app-shell.html</code> and this section together, so designs and the shell agree.</li>
+      <li>Reach secondary actions from the page itself (<code>.btn</code>, <code>.menu</code>), not from global chrome, because the bar carries only destinations.</li>
+    </ul>
+    <h3>Layout and density</h3>
+    <ul>
+      <li>Spacious, content-first single column, capped at <code>container-max</code> and centered (<code>.container</code>), because the app is a storefront read on any device, not a console.</li>
+      <li>Pad with <code>space-4</code> and separate blocks with <code>.stack</code> / <code>.stack-lg</code>; group related controls with <code>.cluster</code>, because rhythm should come from the spacing scale alone.</li>
+      <li>Use <code>.grid</code> for product-like collections; it reflows from one column at phone width up, so no breakpoint rules are needed.</li>
+      <li>Design phone-first at 375px and verify desktop; the content area must never scroll horizontally.</li>
+    </ul>
+    <h3>Component usage</h3>
+    <ul>
+      <li>One <code>.btn-primary</code> per view for the main action; <code>.btn-secondary</code> for alternates, <code>.btn-ghost</code> for low-emphasis, <code>.btn-danger</code> only for destructive confirmations, so the main action is unmistakable.</li>
+      <li>Use <code>.card</code> for self-contained items a shopper scans or compares (products, summaries); a table only for comparing many attributes across rows; a plain list for short homogeneous text, because a card per row adds noise.</li>
+      <li>Wrap every form control in <code>.field</code> with a visible label; show errors with <code>.is-invalid</code> plus the error text, never color alone.</li>
+      <li>Use <code>.alert</code> for page-level messages that must persist, <code>.toast</code> for confirmation of a completed action, <code>.modal</code> only for decisions that block progress, <code>.drawer</code> for secondary work that keeps page context, because each interrupts progressively more.</li>
+      <li>Use <code>.skeleton</code> for content that is loading, <code>.spinner</code> for an action in flight, <code>.empty-state</code> (with one <code>.btn-primary</code>) when there is nothing to show.</li>
+      <li>Use <code>.badge</code> for status, <code>.chip</code> for filters and selections; don't use either as a button.</li>
+    </ul>
+    <h3>Theme</h3>
+    <ul><li>Light only, because the app's root layout is a white background with dark slate text and has no dark variant; don't add a dark theme without changing the tokens first.</li></ul>
+    <h3>Voice and tone</h3>
+    <ul>
+      <li>Plain, friendly and brief, in sentence case: "Add to bag", not "ADD TO BAG!", because shoppers skim.</li>
+      <li>Say what happened and what to do next in errors: "Card number is too short. Check it and try again."</li>
+      <li>Buttons start with a verb and name the outcome ("Save address", "Remove item"); avoid "OK" and "Submit".</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

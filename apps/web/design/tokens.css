@@ -1,0 +1,79 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+:root {
+  --color-fg: #0f172a; /** Default text (matches the app body, slate-900) */
+  --color-bg: #ffffff; /** Page background (matches the app body, white) */
+  --color-primary: #2563eb; /** Primary actions, focus ring, selection */
+  --color-primary-hover: #1d4ed8; /** Primary hover */
+  --color-on-primary: #ffffff; /** Text on primary and danger fills */
+  --color-muted: #475569; /** Secondary text (matches the app's slate-600 secondary copy) */
+  --color-surface: #f1f5f9; /** Subtle filled surfaces */
+  --color-border: #cbd5e1; /** Borders and dividers */
+  --color-danger: #b91c1c; /** Destructive actions and errors */
+  --color-danger-hover: #991b1b; /** Danger hover */
+  --color-success: #15803d; /** Success text and icons */
+  --color-warning: #b45309; /** Warning text and icons */
+  --color-info-bg: #dbeafe; /** Info tint */
+  --color-success-bg: #dcfce7; /** Success tint */
+  --color-warning-bg: #fef3c7; /** Warning tint */
+  --color-danger-bg: #fee2e2; /** Danger tint */
+  --color-overlay: rgba(15, 23, 42, 0.5); /** Backdrop behind modals and drawers */
+  --space-1: 4px; /** Tight gap */
+  --space-2: 8px; /** Small gap */
+  --space-3: 16px; /** Default gap and padding */
+  --space-4: 24px; /** Section gap */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px; /** Pills, avatars, switches */
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 30px; /** Page headings (the app uses text-3xl) */
+  --control-height-sm: 32px;
+  --control-height-md: 40px;
+  --control-height-lg: 48px;
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --icon-size: 20px;
+  --avatar-size: 40px;
+  --switch-width: 40px;
+  --switch-height: 22px;
+  --switch-knob-size: 16px;
+  --drawer-width: 320px;
+  --modal-width: 440px;
+  --menu-min-width: 180px;
+  --toast-width: 300px;
+  --grid-min: 200px; /** Minimum column width of .grid */
+  --skeleton-height: 16px;
+  --container-max: 768px; /** Content max width (the app's max-w-3xl) */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --line-height-base: 1.5;
+  --opacity-disabled: 0.5;
+  --spin-duration-ms: 800;
+  --z-dropdown: 50;
+  --z-overlay: 100;
+  --z-modal: 110;
+  --z-toast: 120;
+  --button-primary-background: var(--color-primary);
+  --button-primary-background-hover: var(--color-primary-hover);
+  --button-primary-foreground: var(--color-on-primary);
+  --button-secondary-background: var(--color-surface);
+  --button-secondary-foreground: var(--color-fg);
+  --button-secondary-border: var(--color-border);
+  --button-danger-background: var(--color-danger);
+  --button-danger-background-hover: var(--color-danger-hover);
+  --button-danger-foreground: var(--color-on-primary);
+  --button-default-radius: var(--radius-md);
+  --button-default-padding: var(--space-3);
+  --card-default-background: var(--color-bg);
+  --card-default-foreground: var(--color-fg);
+  --card-default-border: var(--color-border);
+  --card-default-radius: var(--radius-lg);
+  --card-default-padding: var(--space-3);
+}
