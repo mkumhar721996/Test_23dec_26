@@ -1,1 +1,15 @@
 @import "tailwindcss";
+@import "../../design/tokens.css";
+@import "../../design/prototype-utils.css";
+
+.search-page { padding-block: var(--space-4); }
+.search-form { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; }
+.search-form .field { flex: 1 1 240px; }
+.search-form .btn { min-height: var(--control-height-lg); }
+.thumb { background: var(--color-surface); border-radius: var(--radius-md); aspect-ratio: 4 / 3; display: grid; place-items: center; color: var(--color-muted); }
+.product-title { font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+.hit { background: var(--color-warning-bg); border-radius: var(--radius-sm); padding-inline: var(--space-1); }
+.suggest { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: center; }
+.suggest .chip { min-height: var(--control-height-md); cursor: pointer; }
+.sk-card { height: 220px; }
+:focus-visible { outline: var(--focus-ring-width) solid var(--color-primary); outline-offset: 2px; }
