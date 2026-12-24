@@ -1,0 +1,26 @@
+.page-title { margin: 0; font-size: var(--font-size-xl); }
+.cat-layout { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+@media (min-width: 640px) { .cat-layout { grid-template-columns: 200px 1fr; } }
+.cat-nav ul { list-style: none; margin: 0; padding: 0; }
+.cat-nav p { margin: 0 0 var(--space-1); }
+.cat-nav a { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); color: var(--color-fg); text-decoration: none; }
+.cat-nav a:hover { background: var(--color-surface); }
+.cat-nav [aria-current="true"] { background: var(--color-info-bg); color: var(--color-primary-hover); font-weight: var(--font-weight-bold); }
+.cat-nav .sub { padding-left: var(--space-3); }
+.cat-nav :focus-visible, .pager :focus-visible, .crumbs a:focus-visible, .sub-chips a:focus-visible { outline: var(--focus-ring-width) solid var(--color-primary); outline-offset: 2px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-1); font-size: var(--font-size-sm); color: var(--color-muted); }
+.crumbs a { color: var(--color-muted); }
+.thumb { height: 96px; border-radius: var(--radius-md); background: var(--color-surface); display: flex; align-items: center; justify-content: center; color: var(--color-muted); }
+.thumb-skeleton { height: 96px; }
+.skeleton-short { width: 60%; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.pager [aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.card h3 { margin: 0; font-size: var(--font-size-md); }
+.card .price { font-weight: var(--font-weight-bold); }
+.name { overflow-wrap: anywhere; }
+.sub-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sub-chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-full); color: var(--color-fg); text-decoration: none; background: var(--color-bg); }
+.sub-chips a:hover { background: var(--color-surface); }
+.alert-actions { margin-top: var(--space-2); }
+.stack-sm h2, .empty-state h2, .stack-sm .text-lg { margin: 0; }
