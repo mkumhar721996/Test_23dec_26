@@ -16,10 +16,16 @@ export class InMemorySellerRepository implements SellerRepository {
     this.sellers.set(seller.id, { ...seller });
   }
 
-  async updateSeller(id: string, patch: Partial<Omit<Seller, 'id'>>) {
+  async updateSeller(
+    id: string,
+    patch: Partial<Omit<Seller, 'id'>>,
+    expectedStatus?: VerificationStatus,
+  ) {
     const current = this.sellers.get(id);
     if (!current) throw new Error(`Unknown seller ${id}`);
+    if (expectedStatus && current.status !== expectedStatus) return false;
     this.sellers.set(id, { ...current, ...patch });
+    return true;
   }
 
   async getSeller(id: string) {

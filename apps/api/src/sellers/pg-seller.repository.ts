@@ -62,15 +62,26 @@ export class PgSellerRepository implements SellerRepository {
     );
   }
 
-  async updateSeller(id: string, patch: Partial<Omit<Seller, 'id'>>) {
+  async updateSeller(
+    id: string,
+    patch: Partial<Omit<Seller, 'id'>>,
+    expectedStatus?: VerificationStatus,
+  ) {
     const keys = (Object.keys(patch) as Array<keyof typeof SELLER_COLUMNS>).filter(
       (k) => k in SELLER_COLUMNS,
     );
-    if (keys.length === 0) return;
-    await this.pool.query(
-      `UPDATE sellers SET ${keys.map((k, i) => `${SELLER_COLUMNS[k]} = $${i + 2}`).join(', ')} WHERE id = $1`,
-      [id, ...keys.map((k) => patch[k] ?? null)],
+    if (keys.length === 0) return true;
+    const values: unknown[] = [id, ...keys.map((k) => patch[k] ?? null)];
+    let guard = '';
+    if (expectedStatus) {
+      values.push(expectedStatus);
+      guard = ` AND status = $${values.length}`;
+    }
+    const result = await this.pool.query(
+      `UPDATE sellers SET ${keys.map((k, i) => `${SELLER_COLUMNS[k]} = $${i + 2}`).join(', ')} WHERE id = $1${guard}`,
+      values,
     );
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getSeller(id: string) {

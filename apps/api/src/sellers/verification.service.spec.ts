@@ -207,4 +207,34 @@ describe('VerificationService', () => {
     expect(await svc.listPendingChecks()).toHaveLength(0);
     expect((await svc.getStatus(actor)).status).toBe('pending_staff_review');
   });
+
+  it('refuses to register without a verified actor email, never using the contact email', async () => {
+    const fresh = new InMemorySellerRepository();
+    const noEmail: Actor = { userId: 'u9', platformStaff: false };
+    const call = new VerificationService(fresh, store).submit(noEmail, input, files);
+    await expect(call).rejects.toBeInstanceOf(ForbiddenException);
+    expect(await fresh.findMembershipByEmail(input.contactEmail)).toBeUndefined();
+  });
+
+  it('does not abort the pending list when a seller changed state concurrently', async () => {
+    store.get = vi.fn(async () => pdf);
+    const real = repo.listSellersByStatus.bind(repo);
+    // Stale read: another poll already moved this seller on.
+    repo.listSellersByStatus = async (status) => {
+      const stale = await real(status);
+      await svc.recordCheckResult(sellerId, { outcome: 'pass' });
+      return stale;
+    };
+    clock = new Date('2026-12-23T10:31:00Z');
+    await expect(svc.listPendingChecks()).resolves.toEqual([]);
+    expect((await svc.getStatus(actor)).status).toBe('verified');
+  });
+
+  it('does not overwrite a status that changed since it was read', async () => {
+    const stale = (await repo.getSeller(sellerId))!;
+    await svc.recordCheckResult(sellerId, { outcome: 'pass' });
+    clock = new Date('2026-12-23T11:00:00Z');
+    expect(await repo.updateSeller(sellerId, { status: 'pending_staff_review' }, stale.status)).toBe(false);
+    expect((await svc.getStatus(actor)).status).toBe('verified');
+  });
 });

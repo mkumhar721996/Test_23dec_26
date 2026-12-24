@@ -42,7 +42,12 @@ export type SellerDocument = {
 
 export interface SellerRepository {
   createSeller(seller: Seller): Promise<void>;
-  updateSeller(id: string, patch: Partial<Omit<Seller, 'id'>>): Promise<void>;
+  /** With `expectedStatus`, only updates while the seller still has it; returns whether it did. */
+  updateSeller(
+    id: string,
+    patch: Partial<Omit<Seller, 'id'>>,
+    expectedStatus?: VerificationStatus,
+  ): Promise<boolean>;
   getSeller(id: string): Promise<Seller | undefined>;
   listSellersByStatus(status: VerificationStatus): Promise<Seller[]>;
   addStaff(user: SellerStaffUser): Promise<void>;

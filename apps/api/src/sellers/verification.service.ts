@@ -21,6 +21,7 @@ import {
 } from './seller.repository';
 import { taxRegistrationApplies } from './tax-regions';
 import {
+  InvalidTransitionError,
   transition,
   type VerificationEvent,
   type VerificationMethod,
@@ -72,6 +73,9 @@ export class VerificationService {
     input: SubmissionInput,
     files: SubmissionFiles,
   ): Promise<VerificationStatusView> {
+    if (!actor.sellerId && !actor.email) {
+      throw new ForbiddenException('Sign in with a verified email address to register a seller.');
+    }
     const existing = actor.sellerId ? await this.repo.getSeller(actor.sellerId) : undefined;
     if (actor.sellerId) {
       if (actor.role !== 'owner') {
@@ -117,13 +121,15 @@ export class VerificationService {
       decidedAt: undefined,
     };
     if (existing) {
-      await this.repo.updateSeller(sellerId, details);
+      if (!(await this.repo.updateSeller(sellerId, details, existing.status))) {
+        throw new InvalidTransitionError(existing.status, 'resubmit');
+      }
     } else {
       await this.repo.createSeller({ id: sellerId, ...details });
       await this.repo.addStaff({
         sellerId,
         name: actor.name ?? input.contactName,
-        email: actor.email ?? input.contactEmail,
+        email: actor.email!,
         role: 'owner',
         addedAt: now,
       });
@@ -131,6 +137,9 @@ export class VerificationService {
 
     if (files.governmentId) await this.storeDocument(sellerId, 'government_id', files.governmentId);
     if (files.bankStatement) await this.storeDocument(sellerId, 'bank_statement', files.bankStatement);
+    // Full account number: encrypted at rest like every document, readable by the owner and platform
+    // staff only, and under the same retention rule. A resubmission adds a row; `latestByKind` is the
+    // current one and the older rows age out with retention rather than being deleted early.
     await this.storeDocument(sellerId, 'bank_account', {
       originalname: 'bank-account.txt',
       buffer: Buffer.from(input.bankAccount),
@@ -175,7 +184,12 @@ export class VerificationService {
     const pending: PendingCheck[] = [];
     for (const seller of await this.repo.listSellersByStatus('checking')) {
       if ((seller.submittedAt?.getTime() ?? 0) < cutoff) {
-        await this.apply(seller, { type: 'checkFailed' }, { statusReason: 'Automatic check timed out' });
+        try {
+          await this.apply(seller, { type: 'checkFailed' }, { statusReason: 'Automatic check timed out' });
+        } catch (error) {
+          // Another poll or a result already moved this seller on; it is no longer ours to check.
+          if (!(error instanceof InvalidTransitionError)) throw error;
+        }
         continue;
       }
       const docs = latestByKind(await this.repo.listDocuments(seller.id));
@@ -210,13 +224,18 @@ export class VerificationService {
   private async apply(seller: Seller, event: VerificationEvent, extra: Partial<Seller> = {}) {
     const next = transition(seller.status, event);
     const decided = next.status === 'verified' || next.status === 'rejected';
-    await this.repo.updateSeller(seller.id, {
-      status: next.status,
-      method: next.method,
-      statusReason: next.reason ?? extra.statusReason,
-      reuploadKind: extra.reuploadKind,
-      decidedAt: decided ? this.options.now() : undefined,
-    });
+    const updated = await this.repo.updateSeller(
+      seller.id,
+      {
+        status: next.status,
+        method: next.method,
+        statusReason: next.reason ?? extra.statusReason,
+        reuploadKind: extra.reuploadKind,
+        decidedAt: decided ? this.options.now() : undefined,
+      },
+      seller.status,
+    );
+    if (!updated) throw new InvalidTransitionError(seller.status, event.type);
   }
 
   private async requireSeller(id: string): Promise<Seller> {
