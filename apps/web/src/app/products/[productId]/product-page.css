@@ -1,0 +1,25 @@
+.pp { padding-block: var(--space-4); }
+.pp-top { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+@media (min-width: 640px) { .pp-top { grid-template-columns: 1fr 1fr; align-items: start; } }
+.thumb { display: block; width: 100%; background: var(--color-surface); border-radius: var(--radius-md); aspect-ratio: 4 / 3; object-fit: cover; }
+.gal-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.gal-btn { min-width: 64px; min-height: 48px; padding: var(--space-1) var(--space-2); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-fg); cursor: pointer; font: inherit; font-size: var(--font-size-sm); }
+.gal-btn[aria-pressed="true"] { border-color: var(--color-primary); outline: var(--border-width) solid var(--color-primary); }
+.price { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
+.offers { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: var(--space-2); }
+.offers legend { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); padding: 0; margin-bottom: var(--space-2); }
+.offer { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: center; padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); cursor: pointer; }
+.offer input { width: var(--icon-size); height: var(--icon-size); accent-color: var(--color-primary); }
+.offer:has(input:checked) { border-color: var(--color-primary); background: var(--color-info-bg); }
+.offer:has(input:focus-visible) { outline: var(--focus-ring-width) solid var(--color-primary); outline-offset: 2px; }
+.offer.is-oos { color: var(--color-muted); cursor: not-allowed; }
+.offer .badge { padding-block: var(--space-1); }
+.offer-body { gap: var(--space-1); }
+.offer-price { font-weight: var(--font-weight-bold); font-size: var(--font-size-lg); text-align: right; }
+.offer-seller { font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+.specs { width: 100%; border-collapse: collapse; }
+.specs th, .specs td { text-align: left; padding: var(--space-2); border-bottom: var(--border-width) solid var(--color-border); }
+.specs th { color: var(--color-muted); font-weight: var(--font-weight-medium); width: 40%; }
+.sk-img { aspect-ratio: 4 / 3; }
+.sk-row { height: 72px; }
+.buy .btn { min-height: var(--control-height-lg); width: 100%; }
