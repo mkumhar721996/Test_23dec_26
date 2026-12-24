@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: Commerce API - seller onboarding
+  version: 1.0.0
+paths:
+  /sellers/regions:
+    get:
+      summary: Regions a seller can register in
+      responses:
+        "200":
+          description: Region list with whether tax registration applies
+  /sellers/me/verification:
+    get:
+      summary: Current verification status of the caller's seller account
+      responses:
+        "200":
+          description: "status: not_submitted | checking | verified | pending_staff_review | rejected | action_needed"
+    post:
+      summary: Submit business details (multipart; files governmentId and bankStatement)
+      responses:
+        "200":
+          description: Submission accepted, status checking
+        "409":
+          description: Submission not allowed from the current status
+        "422":
+          description: "{ errors: { field: message } }"
+  /sellers/me/documents:
+    get:
+      summary: Stored identity documents and the storage security review status
+      responses:
+        "200":
+          description: "{ storageReview, documents[] }"
+  /sellers/documents/{id}/content:
+    get:
+      summary: Decrypted document content for an authorised user
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Document bytes }
+        "403": { description: Caller is not allowed to view it }
+        "404": { description: Unknown document }
+        "410": { description: Past the retention period }
+  /sellers/me/staff:
+    get:
+      summary: Staff users of the caller's seller account and the caller's own role
+      responses:
+        "200": { description: "{ staff[], me: { name, role } }" }
+    post:
+      summary: Add a staff user (owner only; role manager or staff)
+      responses:
+        "200": { description: The added staff user }
+        "403": { description: Caller is not the owner; message names the owner }
+        "409": { description: Email already on the account }
+        "422": { description: "{ errors: { field: message } }" }
+  /platform/sellers/{sellerId}/approve:
+    parameters:
+      - { name: sellerId, in: path, required: true, schema: { type: string } }
+    post:
+      summary: Platform staff approve a submission pending review
+      responses:
+        "200": { description: Verified }
+        "409": { description: Not pending staff review }
+  /platform/sellers/{sellerId}/reject:
+    parameters:
+      - { name: sellerId, in: path, required: true, schema: { type: string } }
+    post:
+      summary: Platform staff reject a submission with a reason
+      responses:
+        "200": { description: Rejected }
+        "409": { description: Not pending staff review }
+  /internal/verifications/pending:
+    get:
+      summary: Submissions waiting for automatic checks (worker, bearer INTERNAL_API_TOKEN)
+      responses:
+        "200": { description: Pending checks with documents as base64 }
+        "401": { description: Missing or wrong token }
+  /internal/verifications/{sellerId}/result:
+    parameters:
+      - { name: sellerId, in: path, required: true, schema: { type: string } }
+    post:
+      summary: Worker posts the automatic check result (bearer INTERNAL_API_TOKEN)
+      responses:
+        "200": { description: Result recorded }
+        "401": { description: Missing or wrong token }
+        "409": { description: Submission is no longer checking }
