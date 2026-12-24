@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: Commerce API - product search
+  version: 1.0.0
+paths:
+  /search:
+    get:
+      summary: Keyword search over product name and description
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: { type: string }
+          description: Search term; a missing or blank term returns an empty response.
+      responses:
+        '200':
+          description: Matching products, or close-spelling suggestions when none match
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [query, total, results, suggestions]
+                properties:
+                  query: { type: string }
+                  total: { type: integer }
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, description, price, currency, matchedIn]
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        description: { type: string }
+                        price: { type: number }
+                        currency: { type: string, enum: [INR] }
+                        matchedIn: { type: string, enum: [name, description] }
+                  suggestions:
+                    type: array
+                    maxItems: 3
+                    items: { type: string }
