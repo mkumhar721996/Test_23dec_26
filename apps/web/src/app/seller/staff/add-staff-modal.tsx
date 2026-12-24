@@ -25,11 +25,12 @@ export function AddStaffModal({ onClose, onAdd }: Props) {
 
   async function submit() {
     setBusy(true);
+    setErrors({});
     try {
       await onAdd({ name, email, role });
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) setErrors(error.errors);
-      else throw error;
+      else setErrors({ form: "The staff user could not be added. Check your connection and try again." });
     } finally {
       setBusy(false);
     }
@@ -48,6 +49,11 @@ export function AddStaffModal({ onClose, onAdd }: Props) {
           }}
         >
           <h2 id="add-staff-title">Add staff user</h2>
+          {errors.form ? (
+            <div className="alert alert-danger" role="alert">
+              {errors.form}
+            </div>
+          ) : null}
           <div className="field">
             <label htmlFor="staff-name">Full name</label>
             <input

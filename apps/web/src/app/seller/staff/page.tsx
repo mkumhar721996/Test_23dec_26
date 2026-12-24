@@ -48,10 +48,14 @@ export default function StaffPage() {
   async function add(user: NewStaffUser) {
     try {
       const created = await sellersApi.addStaff(user);
-      const list = await sellersApi.staff();
-      setData(list);
       setModalOpen(false);
-      setAdded(`${created.name} was added. This account now has ${list.staff.length} staff users.`);
+      try {
+        const list = await sellersApi.staff();
+        setData(list);
+        setAdded(`${created.name} was added. This account now has ${list.staff.length} staff users.`);
+      } catch {
+        setAdded(`${created.name} was added. Reload the page to see the updated list.`);
+      }
     } catch (error) {
       if (error instanceof ApiError && error.status !== 422) {
         setModalOpen(false);

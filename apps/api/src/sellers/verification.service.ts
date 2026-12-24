@@ -120,6 +120,20 @@ export class VerificationService {
       submittedAt: now,
       decidedAt: undefined,
     };
+    // Encrypt and store the files before any seller row exists, so a storage failure leaves nothing
+    // behind and the retry does not create a second seller.
+    const written = await Promise.all([
+      files.governmentId && this.writeDocument(sellerId, 'government_id', files.governmentId),
+      files.bankStatement && this.writeDocument(sellerId, 'bank_statement', files.bankStatement),
+      // Full account number: encrypted at rest like every document, readable by the owner and platform
+      // staff only, and under the same retention rule. A resubmission adds a row; `latestByKind` is the
+      // current one and the older rows age out with retention rather than being deleted early.
+      this.writeDocument(sellerId, 'bank_account', {
+        originalname: 'bank-account.txt',
+        buffer: Buffer.from(input.bankAccount),
+        mimetype: 'text/plain',
+      }),
+    ]);
     if (existing) {
       if (!(await this.repo.updateSeller(sellerId, details, existing.status))) {
         throw new InvalidTransitionError(existing.status, 'resubmit');
@@ -135,16 +149,7 @@ export class VerificationService {
       });
     }
 
-    if (files.governmentId) await this.storeDocument(sellerId, 'government_id', files.governmentId);
-    if (files.bankStatement) await this.storeDocument(sellerId, 'bank_statement', files.bankStatement);
-    // Full account number: encrypted at rest like every document, readable by the owner and platform
-    // staff only, and under the same retention rule. A resubmission adds a row; `latestByKind` is the
-    // current one and the older rows age out with retention rather than being deleted early.
-    await this.storeDocument(sellerId, 'bank_account', {
-      originalname: 'bank-account.txt',
-      buffer: Buffer.from(input.bankAccount),
-      mimetype: 'text/plain',
-    });
+    for (const doc of written) if (doc) await this.repo.addDocument(doc);
     return this.view({ id: sellerId, ...details });
   }
 
@@ -208,9 +213,13 @@ export class VerificationService {
     return pending;
   }
 
-  private async storeDocument(sellerId: string, kind: DocumentKind, file: UploadedFile) {
+  private async writeDocument(
+    sellerId: string,
+    kind: DocumentKind,
+    file: UploadedFile,
+  ): Promise<SellerDocument> {
     const { key, storedAt } = await this.store.put(sellerId, kind, file.buffer);
-    await this.repo.addDocument({
+    return {
       id: randomUUID(),
       sellerId,
       kind,
@@ -218,7 +227,7 @@ export class VerificationService {
       storedAt,
       contentType:
         kind === 'bank_account' ? 'text/plain' : (sniffContentType(file.buffer) ?? 'application/octet-stream'),
-    });
+    };
   }
 
   private async apply(seller: Seller, event: VerificationEvent, extra: Partial<Seller> = {}) {

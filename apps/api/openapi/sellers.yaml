@@ -53,12 +53,16 @@ paths:
         "409": { description: Email already on the account }
         "422": { description: "{ errors: { field: message } }" }
   /platform/sellers/{sellerId}/approve:
+    parameters:
+      - { name: sellerId, in: path, required: true, schema: { type: string } }
     post:
       summary: Platform staff approve a submission pending review
       responses:
         "200": { description: Verified }
         "409": { description: Not pending staff review }
   /platform/sellers/{sellerId}/reject:
+    parameters:
+      - { name: sellerId, in: path, required: true, schema: { type: string } }
     post:
       summary: Platform staff reject a submission with a reason
       responses:
@@ -71,6 +75,8 @@ paths:
         "200": { description: Pending checks with documents as base64 }
         "401": { description: Missing or wrong token }
   /internal/verifications/{sellerId}/result:
+    parameters:
+      - { name: sellerId, in: path, required: true, schema: { type: string } }
     post:
       summary: Worker posts the automatic check result (bearer INTERNAL_API_TOKEN)
       responses:

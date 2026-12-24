@@ -31,6 +31,7 @@ export default function DocumentsPage() {
       }
       const url = URL.createObjectURL(blob);
       window.open(url, "_blank", "noopener");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (error) {
       setViewError(error instanceof Error ? error.message : "The document did not open. Try again.");
     }

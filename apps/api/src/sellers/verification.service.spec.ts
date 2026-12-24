@@ -70,12 +70,16 @@ describe('VerificationService', () => {
   });
 
   it('returns 422 with field errors and stores nothing (AC8)', async () => {
-    const fresh = new VerificationService(new InMemorySellerRepository(), store);
+    const freshRepo = new InMemorySellerRepository();
+    const freshStore = { put: vi.fn(), get: vi.fn() } as unknown as typeof store;
+    const fresh = new VerificationService(freshRepo, freshStore);
     const call = fresh.submit(newOwner, { ...input, region: 'CA-ON' }, files);
     await expect(call).rejects.toBeInstanceOf(UnprocessableEntityException);
     await expect(call).rejects.toMatchObject({
       response: { errors: { taxId: expect.stringContaining('Enter your tax ID') } },
     });
+    expect(freshStore.put).not.toHaveBeenCalled();
+    expect(await freshRepo.listSellersByStatus('checking')).toEqual([]);
   });
 
   it('rejects an upload that is not a PDF, JPEG or PNG, whatever type it declares', async () => {
@@ -92,14 +96,14 @@ describe('VerificationService', () => {
   });
 
   it('stores a server-chosen content type from the file bytes, not the declared one', async () => {
-    const fresh = new VerificationService(new InMemorySellerRepository(), store);
+    const freshRepo = new InMemorySellerRepository();
+    const fresh = new VerificationService(freshRepo, store);
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
     const status = await fresh.submit(newOwner, input, {
       ...files,
       governmentId: { originalname: 'id.png', buffer: png, mimetype: 'text/html' },
     });
-    const repoDocs = (fresh as unknown as { repo: InMemorySellerRepository }).repo;
-    const docs = await repoDocs.listDocuments(status.sellerId as string);
+    const docs = await freshRepo.listDocuments(status.sellerId as string);
     expect(docs.find((d) => d.kind === 'government_id')?.contentType).toBe('image/png');
   });
 
