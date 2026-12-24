@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: Commerce API
+  version: 0.1.0
+paths:
+  /categories:
+    get:
+      summary: The platform category set, as navigation tree and as the seller's choice list
+      responses:
+        '200':
+          description: The whole set, empty categories included
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [categories, choices]
+                properties:
+                  categories:
+                    type: array
+                    items: { $ref: '#/components/schemas/CategoryNode' }
+                  choices:
+                    type: array
+                    items: { $ref: '#/components/schemas/CategoryChoice' }
+  /categories/{slug}/products:
+    get:
+      summary: A category's listing page, 24 products per page; a parent includes its subcategories' products
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: page, in: query, required: false, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        '200':
+          description: One page of the listing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoryListing' }
+        '400': { description: page is not a positive integer }
+        '404': { description: The slug is not in the platform set }
+  /products:
+    post:
+      summary: A seller lists a product in a platform category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, priceMinor, sellerName, categorySlug]
+              properties:
+                name: { type: string }
+                priceMinor: { type: integer, minimum: 1 }
+                sellerName: { type: string }
+                categorySlug: { type: string }
+      responses:
+        '201':
+          description: Listed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, categoryPath]
+                properties:
+                  id: { type: integer }
+                  categoryPath: { type: string, example: Electronics / Phones }
+        '400': { description: A field is blank or the price is not a positive integer }
+        '422': { description: The category is not in the platform set ("Pick a platform category."), nothing is stored }
+components:
+  schemas:
+    CategoryNode:
+      type: object
+      required: [id, slug, name, children]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        children:
+          type: array
+          items: { $ref: '#/components/schemas/CategoryNode' }
+    CategoryChoice:
+      type: object
+      required: [id, slug, label]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        label: { type: string }
+    ProductSummary:
+      type: object
+      required: [id, name, priceMinor, currency, sellerName]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        priceMinor: { type: integer }
+        currency: { type: string }
+        sellerName: { type: string }
+    CategoryListing:
+      type: object
+      required: [category, subcategories, products, page, pageSize, total, totalPages, hasNext, hasPrevious]
+      properties:
+        category:
+          type: object
+          required: [slug, name, parent]
+          properties:
+            slug: { type: string }
+            name: { type: string }
+            parent:
+              type: object
+              nullable: true
+              properties:
+                slug: { type: string }
+                name: { type: string }
+        subcategories:
+          type: array
+          items:
+            type: object
+            properties:
+              slug: { type: string }
+              name: { type: string }
+        products:
+          type: array
+          maxItems: 24
+          items: { $ref: '#/components/schemas/ProductSummary' }
+        page: { type: integer }
+        pageSize: { type: integer, enum: [24] }
+        total: { type: integer }
+        totalPages: { type: integer }
+        hasNext: { type: boolean }
+        hasPrevious: { type: boolean }
