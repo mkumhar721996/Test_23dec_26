@@ -62,6 +62,10 @@ export class InMemorySellerRepository implements SellerRepository {
     return doc && { ...doc };
   }
 
+  async deleteDocument(id: string) {
+    this.documents = this.documents.filter((d) => d.id !== id);
+  }
+
   async listDocuments(sellerId: string) {
     return this.documents.filter((d) => d.sellerId === sellerId).map((d) => ({ ...d }));
   }

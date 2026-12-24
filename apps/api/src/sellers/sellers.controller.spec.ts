@@ -48,6 +48,7 @@ describe('seller controllers', () => {
     const store: DocumentStore = {
       put: vi.fn(async () => ({ key: 'k', storedAt: new Date() })),
       get: vi.fn(async () => pdf),
+      delete: vi.fn(),
     };
     const verification = new VerificationService(repo, store);
     sellers = new SellersController(verification, new DocumentService(repo, store));

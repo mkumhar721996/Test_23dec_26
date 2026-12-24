@@ -15,10 +15,33 @@ export function AddStaffModal({ onClose, onAdd }: Props) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Return focus to whatever opened the dialog once it closes, however it closes.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    nameRef.current?.focus();
+    return () => opener?.focus();
+  }, []);
 
   useEffect(() => {
-    nameRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+        "input, select, button:not([disabled])",
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dialogRef.current.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialogRef.current.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -39,7 +62,7 @@ export function AddStaffModal({ onClose, onAdd }: Props) {
   return (
     <>
       <div className="backdrop is-open" onClick={onClose} />
-      <div className="modal is-open" role="dialog" aria-modal="true" aria-labelledby="add-staff-title">
+      <div ref={dialogRef} className="modal is-open" role="dialog" aria-modal="true" aria-labelledby="add-staff-title">
         <form
           className="stack p-3"
           noValidate

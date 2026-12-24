@@ -140,6 +140,10 @@ export class PgSellerRepository implements SellerRepository {
     return rows[0] ? toDocument(rows[0]) : undefined;
   }
 
+  async deleteDocument(id: string) {
+    await this.pool.query('DELETE FROM seller_documents WHERE id = $1', [id]);
+  }
+
   async listDocuments(sellerId: string) {
     const { rows } = await this.pool.query(
       'SELECT id, seller_id, kind, storage_key, stored_at, content_type FROM seller_documents WHERE seller_id = $1 ORDER BY stored_at',

@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   Optional,
   UnprocessableEntityException,
@@ -59,6 +60,7 @@ const CHECKED_KINDS: DocumentKind[] = ['government_id', 'bank_statement'];
 @Injectable()
 export class VerificationService {
   private readonly options: VerificationOptions;
+  private readonly logger = new Logger(VerificationService.name);
 
   constructor(
     @Inject(SELLER_REPOSITORY) private readonly repo: SellerRepository,
@@ -87,7 +89,8 @@ export class VerificationService {
       type: existing ? 'resubmit' : 'submit',
     });
 
-    const stored = existing ? latestByKind(await this.repo.listDocuments(existing.id)) : {};
+    const previousDocs = existing ? await this.repo.listDocuments(existing.id) : [];
+    const stored = latestByKind(previousDocs);
     const validation = validateBusinessDetails({
       ...input,
       governmentId: files.governmentId?.originalname ?? (stored.government_id ? 'stored' : ''),
@@ -125,9 +128,8 @@ export class VerificationService {
     const written = await Promise.all([
       files.governmentId && this.writeDocument(sellerId, 'government_id', files.governmentId),
       files.bankStatement && this.writeDocument(sellerId, 'bank_statement', files.bankStatement),
-      // Full account number: encrypted at rest like every document, readable by the owner and platform
-      // staff only, and under the same retention rule. A resubmission adds a row; `latestByKind` is the
-      // current one and the older rows age out with retention rather than being deleted early.
+      // Full account number: encrypted at rest like every document and readable by the owner and
+      // platform staff only. A resubmission replaces it: superseded rows and files are deleted below.
       this.writeDocument(sellerId, 'bank_account', {
         originalname: 'bank-account.txt',
         buffer: Buffer.from(input.bankAccount),
@@ -150,6 +152,10 @@ export class VerificationService {
     }
 
     for (const doc of written) if (doc) await this.repo.addDocument(doc);
+    for (const old of previousDocs.filter((d) => d.kind === 'bank_account')) {
+      await this.repo.deleteDocument(old.id);
+      await this.store.delete(old.storageKey);
+    }
     return this.view({ id: sellerId, ...details });
   }
 
@@ -190,6 +196,13 @@ export class VerificationService {
     for (const seller of await this.repo.listSellersByStatus('checking')) {
       if ((seller.submittedAt?.getTime() ?? 0) < cutoff) {
         try {
+          this.logger.warn(
+            JSON.stringify({
+              event: 'verification_check_timeout',
+              sellerId: seller.id,
+              minutesWaiting: Math.round((now.getTime() - (seller.submittedAt?.getTime() ?? 0)) / 60_000),
+            }),
+          );
           await this.apply(seller, { type: 'checkFailed' }, { statusReason: 'Automatic check timed out' });
         } catch (error) {
           // Another poll or a result already moved this seller on; it is no longer ours to check.
@@ -245,6 +258,15 @@ export class VerificationService {
       seller.status,
     );
     if (!updated) throw new InvalidTransitionError(seller.status, event.type);
+    this.logger.log(
+      JSON.stringify({
+        event: 'verification_transition',
+        sellerId: seller.id,
+        from: seller.status,
+        to: next.status,
+        method: next.method,
+      }),
+    );
   }
 
   private async requireSeller(id: string): Promise<Seller> {

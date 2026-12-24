@@ -30,7 +30,13 @@ if (apiUrl && apiToken) {
   const poller = new VerificationPoller(createHttpApi(apiUrl, apiToken), new LocalDocumentChecker());
   const pollSeconds = Number(process.env.VERIFICATION_POLL_SECONDS ?? '15');
   setInterval(() => {
-    queue.enqueue({ id: 'verification-poll', run: async () => void (await poller.poll()) });
+    queue.enqueue({
+      id: 'verification-poll',
+      run: async () => {
+        const summary = await poller.poll();
+        if (summary.posted || summary.failed) console.log(JSON.stringify({ event: 'verification_poll', ...summary }));
+      },
+    });
     void queue.drain();
   }, pollSeconds * 1000);
 }

@@ -50,6 +50,7 @@ describe('VerificationService', () => {
     store = {
       put: vi.fn(async () => ({ key: `k${++n}`, storedAt: new Date('2026-12-23T00:00:00Z') })),
       get: vi.fn(),
+      delete: vi.fn(),
     };
     clock = new Date('2026-12-23T10:00:00Z');
     svc = new VerificationService(repo, store, { timeoutMinutes: 30, now: () => clock });
@@ -71,7 +72,7 @@ describe('VerificationService', () => {
 
   it('returns 422 with field errors and stores nothing (AC8)', async () => {
     const freshRepo = new InMemorySellerRepository();
-    const freshStore = { put: vi.fn(), get: vi.fn() } as unknown as typeof store;
+    const freshStore = { put: vi.fn(), get: vi.fn(), delete: vi.fn() } as unknown as typeof store;
     const fresh = new VerificationService(freshRepo, freshStore);
     const call = fresh.submit(newOwner, { ...input, region: 'CA-ON' }, files);
     await expect(call).rejects.toBeInstanceOf(UnprocessableEntityException);
@@ -178,6 +179,17 @@ describe('VerificationService', () => {
     const status = await svc.submit(actor, { ...input, businessName: 'Harbor & Pine LLC' }, files);
     expect(status.status).toBe('checking');
     expect((await svc.getStatus(actor)).reason).toBeUndefined();
+  });
+
+  it('deletes the superseded bank account number on resubmission', async () => {
+    await svc.recordCheckResult(sellerId, { outcome: 'fail', reasons: ['x'] });
+    await svc.reject(platform, sellerId, 'Bank statement too old');
+    const before = (await repo.listDocuments(sellerId)).filter((d) => d.kind === 'bank_account');
+    await svc.submit(actor, { ...input, bankAccount: '000999991111' }, files);
+    const after = (await repo.listDocuments(sellerId)).filter((d) => d.kind === 'bank_account');
+    expect(after).toHaveLength(1);
+    expect(after[0].id).not.toBe(before[0].id);
+    expect(store.delete).toHaveBeenCalledWith(before[0].storageKey);
   });
 
   it('reuses stored documents when only one is uploaded again (AC12)', async () => {

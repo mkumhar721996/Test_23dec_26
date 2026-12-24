@@ -46,10 +46,14 @@ export class LocalDocumentChecker implements DocumentChecker {
   }
 }
 
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
 export class VerificationPoller {
   constructor(
     private readonly api: CommerceApi,
     private readonly checker: DocumentChecker,
+    private readonly log: (line: Record<string, unknown>) => void = (line) =>
+      console.error(JSON.stringify(line)),
   ) {}
 
   /**
@@ -60,7 +64,8 @@ export class VerificationPoller {
     let submissions: PendingCheck[];
     try {
       submissions = await this.api.pending();
-    } catch {
+    } catch (error) {
+      this.log({ level: 'error', event: 'verification_poll_failed', step: 'pending', error: message(error) });
       return { posted: 0, failed: 1 };
     }
     let posted = 0;
@@ -74,7 +79,14 @@ export class VerificationPoller {
         const result = await this.checker.checkSubmission(submission, documents);
         await this.api.post(`/internal/verifications/${submission.sellerId}/result`, result);
         posted++;
-      } catch {
+      } catch (error) {
+        this.log({
+          level: 'error',
+          event: 'verification_poll_failed',
+          step: 'check_or_post',
+          sellerId: submission.sellerId,
+          error: message(error),
+        });
         failed++;
       }
     }

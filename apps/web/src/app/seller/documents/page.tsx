@@ -92,6 +92,7 @@ export default function DocumentsPage() {
                   className="btn btn-secondary btn-sm"
                   disabled={v.expired}
                   aria-disabled={v.expired}
+                  aria-label={`View ${v.title}`}
                   onClick={() => void view(doc.id)}
                 >
                   View document

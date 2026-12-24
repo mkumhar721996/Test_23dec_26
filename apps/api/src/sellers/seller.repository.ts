@@ -55,6 +55,7 @@ export interface SellerRepository {
   findMembershipByEmail(email: string): Promise<{ sellerId: string; role: StaffRole } | undefined>;
   addDocument(doc: SellerDocument): Promise<void>;
   getDocument(id: string): Promise<SellerDocument | undefined>;
+  deleteDocument(id: string): Promise<void>;
   listDocuments(sellerId: string): Promise<SellerDocument[]>;
 }
 

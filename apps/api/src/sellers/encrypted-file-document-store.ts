@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { DocumentStore } from './document-store';
 import type { DocumentKind } from './seller.repository';
@@ -29,6 +29,11 @@ export class EncryptedFileDocumentStore implements DocumentStore {
     await mkdir(this.dir, { recursive: true });
     await writeFile(join(this.dir, key), Buffer.concat([iv, cipher.getAuthTag(), body]), { mode: 0o600 });
     return { key, storedAt: new Date() };
+  }
+
+  async delete(key: string): Promise<void> {
+    if (basename(key) !== key) throw new Error('Invalid document key.');
+    await rm(join(this.dir, key), { force: true });
   }
 
   async get(key: string): Promise<Buffer> {

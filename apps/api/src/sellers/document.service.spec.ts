@@ -20,6 +20,7 @@ describe('DocumentService', () => {
     store = {
       put: vi.fn(),
       get: vi.fn(async () => Buffer.from('plain')),
+      delete: vi.fn(),
     };
     svc = new DocumentService(repo, store);
     await repo.addDocument({
